@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>동구 실무·생활 계산기 — 무료 계산기 8종</title>
-  <meta name="description" content="일과 생활에 바로 쓰는 무료 계산기 8종. 판매 마진·수수료, 연봉 실수령액, 퇴직금, 대출 이자·적금 만기, 부가세·공급가액, 영업일(근무일수), 글자수 세기, 이미지 용량 줄이기·크기 변환을 설치 없이 브라우저에서 바로 계산하세요." />
+  <title>동구 실무·생활 계산기 — 무료 계산기 11종</title>
+  <meta name="description" content="일과 생활에 바로 쓰는 무료 계산기 11종. 판매 마진·수수료, 연봉 실수령액, 퇴직금, 대출 이자·적금 만기, 부가세·공급가액, 영업일(근무일수), 이미지 용량 줄이기·크기 변환, 퍼센트·증감률·할인율, 연말정산 공제·환급, 주휴수당·실업급여, 단위 변환을 설치 없이 브라우저에서 바로 계산하세요." />
   <meta name="theme-color" content="#3b5bdb" />
-  <meta property="og:title" content="동구 실무·생활 계산기 — 무료 계산기 8종" />
-  <meta property="og:description" content="판매 마진, 연봉 실수령액, 퇴직금, 대출 이자, 부가세, 영업일, 글자수, 이미지 압축까지. 회원가입·설치 없이 브라우저에서 바로 쓰는 무료 계산기 모음." />
+  <meta property="og:title" content="동구 실무·생활 계산기 — 무료 계산기 11종" />
+  <meta property="og:description" content="판매 마진, 연봉 실수령액, 퇴직금, 대출 이자, 부가세, 영업일, 이미지 압축, 퍼센트·할인율, 연말정산 환급, 주휴수당·실업급여, 단위 변환까지. 회원가입·설치 없이 브라우저에서 바로 쓰는 무료 계산기 모음." />
   <meta property="og:type" content="website" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%B0%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=20261220a" />
 </head>
 <body>
   <header class="site-header">
@@ -40,8 +40,8 @@
     <section id="home-view">
       <div class="hero">
         <span class="hero-badge">✨ 무료 · 회원가입 없음 · 설치 없음</span>
-        <h1>일할 때, 살 때<br /><em>바로 쓰는 계산기 8종</em></h1>
-        <p class="lead">판매 마진·연봉 실수령액·퇴직금부터 부가세, 영업일, 글자수, 이미지 용량까지 — 입력하면 브라우저에서 <strong>바로 계산</strong>되고, 입력한 값은 <strong>어디에도 전송되지 않아요</strong>.</p>
+        <h1>일할 때, 살 때<br /><em>바로 쓰는 계산기 11종</em></h1>
+        <p class="lead">판매 마진·연봉 실수령액·퇴직금·연말정산부터 부가세, 주휴수당·실업급여, 할인율, 단위 변환까지 — 입력하면 브라우저에서 <strong>바로 계산</strong>되고, 입력한 값은 <strong>어디에도 전송되지 않아요</strong>.</p>
         <div class="hero-chips" aria-label="제공 도구 요약">
           <span class="chip">💰 판매 마진</span>
           <span class="chip">🧾 연봉 실수령액</span>
@@ -49,8 +49,11 @@
           <span class="chip">🏦 대출·적금</span>
           <span class="chip">🧮 부가세</span>
           <span class="chip">📅 영업일</span>
-          <span class="chip">✏️ 글자수</span>
           <span class="chip">🖼️ 이미지 압축</span>
+          <span class="chip">📊 퍼센트·할인</span>
+          <span class="chip">🧾 연말정산</span>
+          <span class="chip">💼 주휴·실업급여</span>
+          <span class="chip">📐 단위 변환</span>
         </div>
       </div>
 
@@ -67,7 +70,7 @@
           </div>
           <div class="search-box">
             <span aria-hidden="true">🔍</span>
-            <input id="tool-search" type="search" placeholder="도구 검색 (예: 부가세, 사진)" aria-label="도구 검색" autocomplete="off" />
+            <input id="tool-search" type="search" placeholder="도구 검색 (예: 부가세, 연말정산)" aria-label="도구 검색" autocomplete="off" />
           </div>
         </div>
         <div class="tool-grid" id="tool-grid"></div>
@@ -119,7 +122,7 @@
           <span class="brand-icon" aria-hidden="true">🧰</span>
           <span>동구 실무·생활 계산기</span>
         </a>
-        <p>일과 생활에 바로 쓰는 무료 계산기 8종. 회원가입·설치 없이 브라우저에서 안전하게 계산하세요.</p>
+        <p>일과 생활에 바로 쓰는 무료 계산기 11종. 회원가입·설치 없이 브라우저에서 안전하게 계산하세요.</p>
       </div>
       <nav class="footer-links" aria-label="푸터 메뉴">
         <a href="#/">홈</a>
@@ -135,14 +138,17 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/app.js"></script>
-  <script src="js/tools/margin.js"></script>
-  <script src="js/tools/salary.js"></script>
-  <script src="js/tools/severance.js"></script>
-  <script src="js/tools/loan.js"></script>
-  <script src="js/tools/vat.js"></script>
-  <script src="js/tools/business-days.js"></script>
-  <script src="js/tools/char-count.js"></script>
-  <script src="js/tools/image-compress.js"></script>
+  <script src="js/app.js?v=20261220a"></script>
+  <script src="js/tools/margin.js?v=20261220a"></script>
+  <script src="js/tools/salary.js?v=20261220a"></script>
+  <script src="js/tools/severance.js?v=20261220a"></script>
+  <script src="js/tools/loan.js?v=20261220a"></script>
+  <script src="js/tools/vat.js?v=20261220a"></script>
+  <script src="js/tools/business-days.js?v=20261220a"></script>
+  <script src="js/tools/image-compress.js?v=20261220a"></script>
+  <script src="js/tools/percent.js?v=20261220a"></script>
+  <script src="js/tools/yearend-tax.js?v=20261220a"></script>
+  <script src="js/tools/weekly-unemployment.js?v=20261220a"></script>
+  <script src="js/tools/unit-convert.js?v=20261220a"></script>
 </body>
 </html>
