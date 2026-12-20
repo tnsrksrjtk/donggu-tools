@@ -4,6 +4,13 @@
 (function () {
   'use strict';
 
+  /* ── GA4 이벤트 도우미 (태그가 없거나 차단돼도 오류 없이 통과) ── */
+  function gaEvent(name, params) {
+    try {
+      if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+    } catch (e) {}
+  }
+
   var tools = [];
   var cleanups = [];
   var RECENT_KEY = 'donggu-tools-recent';
@@ -224,6 +231,7 @@
     var head = document.getElementById('tool-head');
     var body = document.getElementById('tool-body');
     if (!view || !head || !body) return;
+    gaEvent('select_tool', { tool_id: tool.id, tool_name: tool.name });
     if (home) home.hidden = true;
     view.hidden = false;
 
