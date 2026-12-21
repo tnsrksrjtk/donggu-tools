@@ -1,5 +1,5 @@
 /* =========================================================
-   동구 실무·생활 계산기 — 공통 앱 (라우팅 · 최근 도구 · 복사)
+   동구 생활 계산기 — 공통 앱 (라우팅 · 최근 도구 · 복사)
    ========================================================= */
 (function () {
   'use strict';
@@ -14,7 +14,7 @@
   var tools = [];
   var cleanups = [];
   var RECENT_KEY = 'donggu-tools-recent';
-  var DEFAULT_TITLE = '동구 실무·생활 계산기 — 무료 계산기 11종 (2027년 기준)';
+  var DEFAULT_TITLE = '동구 생활 계산기 — 1인 사업자·직장인 무료 계산기 11종 (2027년 기준)';
   var toastTimer = null;
 
   /* ── 포맷 도우미 ── */
@@ -180,8 +180,7 @@
           '<span class="tag">' + t.tag + '</span>' +
         '</div>' +
         '<h3>' + t.name + '</h3>' +
-        '<p>' + t.desc + '</p>' +
-        '<span class="more">계산기 열기 →</span>';
+        '<p>' + t.desc + '</p>';
       grid.appendChild(a);
     });
   }
@@ -235,7 +234,7 @@
     if (home) home.hidden = true;
     view.hidden = false;
 
-    document.title = tool.name + ' · 동구 실무·생활 계산기';
+    document.title = tool.name + ' · 동구 생활 계산기';
     head.innerHTML =
       '<span class="th-icon" aria-hidden="true">' + tool.icon + '</span>' +
       '<div><h1>' + tool.name + '</h1><p>' + tool.desc + '</p></div>';
