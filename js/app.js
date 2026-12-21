@@ -14,7 +14,7 @@
   var tools = [];
   var cleanups = [];
   var RECENT_KEY = 'donggu-tools-recent';
-  var DEFAULT_TITLE = '동구 실무·생활 계산기 — 무료 계산기 11종';
+  var DEFAULT_TITLE = '동구 실무·생활 계산기 — 무료 계산기 11종 (2027년 기준)';
   var toastTimer = null;
 
   /* ── 포맷 도우미 ── */
