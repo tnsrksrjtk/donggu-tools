@@ -33,7 +33,7 @@
     icon: '📦',
     name: '퇴직금 계산기',
     tag: '직장·급여',
-    desc: '입사일·퇴사일과 최근 3개월 급여로 법정 퇴직금(1일 평균임금 × 30일)을 계산해요.',
+    desc: '3개월 급여로 법정 퇴직금 계산',
     keywords: '퇴직금 퇴사 퇴직 평균임금 근속연수 퇴직소득',
     render: function (root, api) {
       var today = new Date();
@@ -57,20 +57,12 @@
             '<div class="field">' +
               '<label for="sv-pay">월 급여 (세전, 최근 기준)</label>' +
               '<input type="number" id="sv-pay" inputmode="numeric" min="0" step="100000" value="3000000" />' +
-              '<span class="hint">기본급 + 각종 수당. 상여금·연차수당은 3개월 합계에 직접 더해 주세요.</span>' +
+              '<span class="hint">기본급 + 수당 (상여·연차수당은 3개월 합계에 직접 추가)</span>' +
             '</div>' +
             '<div class="field">' +
               '<label for="sv-sum">최근 3개월 임금 총액</label>' +
               '<input type="number" id="sv-sum" inputmode="numeric" min="0" step="100000" />' +
-              '<span class="hint" id="sv-sum-hint">월 급여 × 3으로 자동 입력돼요. 실제 금액이 다르면 고쳐 주세요.</span>' +
-            '</div>' +
-            '<div class="info-box">' +
-              '<strong>퇴직금은 이렇게 계산해요</strong>' +
-              '<ul>' +
-                '<li>1일 평균임금 = 최근 3개월 임금 총액 ÷ 그 기간의 달력 일수</li>' +
-                '<li>퇴직금 = 1일 평균임금 × 30일 × (재직일수 ÷ 365)</li>' +
-                '<li>1주 15시간 이상 일하고 1년 이상 계속 근무했다면 법으로 받을 수 있어요.</li>' +
-              '</ul>' +
+              '<span class="hint" id="sv-sum-hint">월 급여 × 3 자동 입력 — 다르면 고치세요</span>' +
             '</div>' +
           '</div>' +
           '<div class="result-card">' +
@@ -82,7 +74,6 @@
             '<div class="stat-list" id="sv-stats"></div>' +
             '<div id="sv-warn"></div>' +
             '<button type="button" class="btn btn-primary copy-btn" id="sv-copy">결과 복사</button>' +
-            '<div class="note-small">퇴직소득세·지방소득세는 빠진 금액이에요. 실제 수령액은 세금과 회사 규정에 따라 달라지니 참고용으로만 사용하세요.</div>' +
           '</div>' +
         '</div>';
 
@@ -151,9 +142,9 @@
 
         var w = '';
         if (workDays < 365) {
-          w = '재직 기간이 1년 미만(' + f.num(workDays) + '일)이라 법정 퇴직금이 발생하지 않을 수 있어요. (1주 15시간 미만 근무도 해당)';
+          w = '재직 기간 1년 미만(' + f.num(workDays) + '일) · 법정 퇴직금 대상 아님';
         } else if (monthly > 0 && threeMonth < monthly * 3) {
-          w = '최근 3개월 임금 총액이 월 급여 × 3보다 적어요. 휴직·무급휴가 기간이 있다면 실제 정산 금액과 달라질 수 있어요.';
+          w = '3개월 임금 총액이 월 급여×3보다 적음 · 휴직·무급휴가 확인';
         }
         warn.innerHTML = w ? '<div class="warn-box">' + w + '</div>' : '';
 
@@ -178,10 +169,10 @@
           '최근 3개월 임금: ' + f.won(last.threeMonth) + ' / ' + f.num(last.periodDays) + '일\n' +
           '1일 평균임금: ' + f.won(last.avgDaily) + '\n' +
           '예상 퇴직금(세전): ' + f.won(last.severance) + '\n' +
-          '(출처: 동구 실무·생활 계산기)';
+          '(출처: 동구 생활 계산기)';
       });
 
-      sumHint.textContent = '월 급여 × 3으로 자동 입력돼요. 실제 금액이 다르면 고쳐 주세요.';
+      sumHint.textContent = '월 급여 × 3 자동 입력 — 다르면 고치세요';
       syncSum();
       calc();
     }

@@ -48,7 +48,7 @@
     icon: '🏦',
     name: '대출 이자 & 적금 만기 계산기',
     tag: '돈 계산',
-    desc: '대출 상환방식 3가지를 한눈에 비교하고, 적금 만기 금액도 함께 계산해요.',
+    desc: '대출 3방식 비교 · 적금 만기 계산',
     keywords: '대출 이자 원리금균등 원금균등 만기일시 적금 예금 만기 이자율',
     render: function (root, api) {
       root.innerHTML =
@@ -112,7 +112,6 @@
               '</table>' +
             '</div>' +
             '<button type="button" class="btn btn-primary copy-btn" id="ln-copy">결과 복사</button>' +
-            '<div class="note-small">은행별로 이자 계산일·중도상환수수료·인지세 등이 달라 실제와 차이가 있을 수 있어요. 참고용으로만 사용하세요.</div>' +
           '</div>' +
         '</div>';
 
@@ -125,9 +124,9 @@
       var lastLoan = null;
 
       var METHOD_HINTS = {
-        'equal-payment': '매달 같은 금액(원금+이자)을 내는 가장 흔한 방식이에요. 초기엔 이자 비중이 커요.',
-        'equal-principal': '매달 원금을 똑같이 나눠 내고 이자는 남은 잔액에 붙어요. 첫 달 부담이 가장 크지만 총 이자가 적어요.',
-        'bullet': '매달 이자만 내다가 만기에 원금을 한꺼번에 갚는 방식이에요. 총 이자가 가장 많아요.'
+        'equal-payment': '매달 같은 금액 (원금 + 이자)',
+        'equal-principal': '원금 균등상환 · 잔액에 이자, 총 이자 적음',
+        'bullet': '매달 이자만 내고 만기에 원금 상환'
       };
 
       function calcLoan() {
@@ -213,7 +212,7 @@
           '첫 달 납입: ' + f.won(lastLoan.cur.first) + '\n' +
           '총 이자: ' + f.won(lastLoan.cur.totalInterest) + '\n' +
           '총 상환액: ' + f.won(lastLoan.cur.totalPayment) + '\n' +
-          '(출처: 동구 실무·생활 계산기)';
+          '(출처: 동구 생활 계산기)';
       });
 
       /* ───────── 적금 ───────── */
@@ -250,14 +249,7 @@
                 '<button type="button" class="seg-btn is-active" data-comp="simple">단리</button>' +
                 '<button type="button" class="seg-btn" data-comp="monthly">월복리</button>' +
               '</div>' +
-              '<span class="hint">적금은 보통 단리예요. 복리 상품이면 월복리를 골라 주세요.</span>' +
-            '</div>' +
-            '<div class="info-box">' +
-              '<strong>적금 이자 계산</strong>' +
-              '<ul>' +
-                '<li>단리: 매달 넣은 돈마다 남은 개월만큼 이자가 붙어요.</li>' +
-                '<li>세금은 이자에만 붙어요 (이자소득세 14% + 지방소득세 1.4%).</li>' +
-              '</ul>' +
+              '<span class="hint">적금은 보통 단리</span>' +
             '</div>' +
           '</div>' +
           '<div class="result-card">' +
@@ -268,7 +260,6 @@
             '</div>' +
             '<div class="stat-list" id="sv2-stats"></div>' +
             '<button type="button" class="btn btn-primary copy-btn" id="sv2-copy">결과 복사</button>' +
-            '<div class="note-small">우대금리·중도해지 이율·이자 지급 방식에 따라 실제 만기 금액은 달라질 수 있어요.</div>' +
           '</div>' +
         '</div>';
 
@@ -348,7 +339,7 @@
           '원금: ' + f.won(lastSave.principal) + '\n' +
           '세전 이자: ' + f.won(lastSave.interest) + ' / 세금: ' + f.won(lastSave.tax) + '\n' +
           '만기 수령액(세후): ' + f.won(lastSave.total) + '\n' +
-          '(출처: 동구 실무·생활 계산기)';
+          '(출처: 동구 생활 계산기)';
       });
 
       /* ───────── 탭 전환 ───────── */

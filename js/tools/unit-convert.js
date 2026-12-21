@@ -128,7 +128,7 @@
     icon: '📐',
     name: '단위 변환기',
     tag: '생활 변환',
-    desc: '평 ↔ ㎡, inch ↔ cm ↔ mm ↔ m, kg ↔ g ↔ lb ↔ oz와 온도까지 실무·생활에서 바로 바꿔 보세요.',
+    desc: '평·㎡·inch·cm·kg·lb·온도',
     keywords: '단위 변환 평수 평 ㎡ 제곱미터 인치 cm mm m 무게 kg g lb oz 파운드 온스 온도 화씨 섭씨 켈빈',
     render: function (root, api) {
       var catId = 'area';
@@ -159,7 +159,6 @@
             '<div class="btn-row">' +
               '<button type="button" class="btn btn-ghost" id="uc-swap">⇄ 단위 방향 바꾸기</button>' +
             '</div>' +
-            '<div class="info-box" id="uc-guide"></div>' +
           '</div>' +
           '<div class="result-card">' +
             '<div class="result-main">' +
@@ -169,13 +168,12 @@
             '</div>' +
             '<div class="stat-list" id="uc-stats"></div>' +
             '<button type="button" class="btn btn-primary copy-btn" id="uc-copy">결과 복사</button>' +
-            '<div class="note-small">환산 계수는 국제표준 기준이에요. 1평 = 400/121㎡(약 3.305785㎡), 1inch = 2.54cm, 1lb = 0.45359237kg.</div>' +
           '</div>' +
         '</div>';
 
       var $ = function (id) { return root.querySelector('#' + id); };
       var catsEl = $('uc-cats'), valEl = $('uc-value'), fromEl = $('uc-from'), toEl = $('uc-to');
-      var mainEl = $('uc-main'), subEl = $('uc-sub'), labelEl = $('uc-label'), statsEl = $('uc-stats'), guideEl = $('uc-guide');
+      var mainEl = $('uc-main'), subEl = $('uc-sub'), labelEl = $('uc-label'), statsEl = $('uc-stats');
       var last = null;
 
       function fillUnits() {
@@ -187,8 +185,6 @@
         toEl.innerHTML = opts;
         fromEl.value = cat.defFrom;
         toEl.value = cat.defTo === cat.defFrom ? cat.units[1].id : cat.defTo;
-        guideEl.innerHTML = '<strong>' + cat.label + ' 자주 쓰는 환산</strong><ul>' +
-          cat.guide.map(function (g) { return '<li>' + g + '</li>'; }).join('') + '</ul>';
       }
 
       function swapIfSame() {
@@ -256,7 +252,7 @@
           last.rows.filter(function (r) { return r[0].indexOf('입력값') === -1; }).map(function (r) {
             return '· ' + r[0] + ': ' + r[1];
           }).join('\n') + '\n' +
-          '(출처: 동구 실무·생활 계산기)';
+          '(출처: 동구 생활 계산기)';
       });
 
       fillUnits();

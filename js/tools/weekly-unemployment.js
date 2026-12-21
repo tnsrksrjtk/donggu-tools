@@ -21,26 +21,13 @@
   };
 
   var UNEMP_HINTS = {
-    '2027': '2027년 1월 1일 이후 이직자 기준 — 하한 68,480원(최저임금 10,700원 × 80% × 8시간) · 현행 상한 68,100원',
-    '2026': '2026년에 이직한 분 기준 — 상한 68,100원 · 하한 66,048원(최저임금 10,320원 × 80% × 8시간)'
+    '2027': '2027년 1월 1일 이후 이직자 기준',
+    '2026': '2026년 이직자 기준'
   };
 
   var UNEMP_INFO = {
-    '2027':
-      '<strong>2027년 1월 1일 이후 이직자 기준</strong>' +
-      '<ul>' +
-        '<li>1일 구직급여 = 1일 평균임금의 60%. <strong>하한 68,480원</strong>(2027년 최저임금 10,700원 × 80% × 8시간) · 현행 <strong>상한 68,100원</strong></li>' +
-        '<li>2027년은 하한이 현행 상한보다 380원 높아, 8시간 기준은 하한액(68,480원)이 우선 적용돼요(고용보험법 제46조 제2항).</li>' +
-        '<li>상한을 최저임금에 연동(약 70,568원)하는 시행령 개정안은 2026년 12월 현재 공포 전이라 현행 68,100원 기준으로 계산해요.</li>' +
-        '<li>소정급여일수: 1년 미만 120일 / 1~3년 150·180일 / 3~5년 180·210일 / 5~10년 210·240일 / 10년 이상 240·270일 (뒤 숫자는 50세 이상·장애인)</li>' +
-      '</ul>',
-    '2026':
-      '<strong>2026년 1월 1일 이후 이직자 기준</strong>' +
-      '<ul>' +
-        '<li>1일 구직급여 = 1일 평균임금의 60% (상한 68,100원 · 하한 66,048원, 8시간 기준)</li>' +
-        '<li>하한액 = 2026년 최저임금 10,320원 × 80% × 8시간. 1일 소정근로시간이 8시간 미만이면 하한액도 시간에 비례해 낮아져요.</li>' +
-        '<li>소정급여일수: 1년 미만 120일 / 1~3년 150·180일 / 3~5년 180·210일 / 5~10년 210·240일 / 10년 이상 240·270일 (뒤 숫자는 50세 이상·장애인)</li>' +
-      '</ul>'
+    '2027': '2027.1.1 이후 이직: 1일 구직급여 = 평균임금 60%<br>하한 68,480원(최저임금 10,700원×80%×8h) · 현행 상한 68,100원',
+    '2026': '2026년 이직: 1일 구직급여 = 평균임금 60%<br>상한 68,100원 · 하한 66,048원(최저임금 10,320원×80%×8h)'
   };
 
   /* 연령·고용보험 가입기간별 소정급여일수 (고용보험법 별표 1) */
@@ -69,7 +56,7 @@
     icon: '💼',
     name: '주휴수당·실업급여 계산기',
     tag: '직장·급여',
-    desc: '시급과 주간 근로시간으로 주휴수당·주급·월급을, 월 평균급여와 근속연수·나이로 실업급여를 계산해요.',
+    desc: '주휴수당·주급·월급, 실업급여 계산',
     keywords: '주휴수당 알바 아르바이트 시급 최저임금 주급 월급 실업급여 구직급여 수급일수 소정급여일수',
     render: function (root, api) {
       root.innerHTML =
@@ -92,12 +79,12 @@
               '<div class="field">' +
                 '<label for="wu-wage">시급 (원)</label>' +
                 '<input type="number" id="wu-wage" inputmode="numeric" min="0" step="10" value="10700" />' +
-                '<span class="hint">2027년 최저임금은 10,700원이에요(월 환산 2,236,300원).</span>' +
+                '<span class="hint">2027년 최저임금 10,700원</span>' +
               '</div>' +
               '<div class="field">' +
                 '<label for="wu-hours">1주 소정근로시간 (시간)</label>' +
                 '<input type="number" id="wu-hours" inputmode="decimal" min="0" max="80" step="1" value="40" />' +
-                '<span class="hint">계약서 기준(연장근로 제외), 4주 평균 기준이에요.</span>' +
+                '<span class="hint">계약서 기준 · 연장근로 제외</span>' +
               '</div>' +
             '</div>' +
             '<div class="preset-row" aria-label="시급 빠른 선택">' +
@@ -116,14 +103,6 @@
               '<input type="checkbox" id="wu-attend" checked />' +
               '<span>이번 주 소정근로일을 모두 출근했어요 <span class="hint" style="display:inline;margin:0;">(개근)</span></span>' +
             '</label>' +
-            '<div class="info-box">' +
-              '<strong>주휴수당 조건과 계산식</strong>' +
-              '<ul>' +
-                '<li>4주 평균 1주 소정근로시간이 <strong>15시간 이상</strong>이고 소정근로일을 개근하면 주휴수당이 생겨요. (5인 미만 사업장도 적용)</li>' +
-                '<li>주휴수당 = (1주 소정근로시간 ÷ 40) × 8시간 × 시급 (주 40시간을 넘어도 최대 8시간분)</li>' +
-                '<li>월 환산은 1년 365일 ÷ 7일 ÷ 12개월 ≈ 4.345주 기준이에요.</li>' +
-              '</ul>' +
-            '</div>' +
           '</div>' +
           '<div class="result-card">' +
             '<div class="result-main">' +
@@ -134,7 +113,6 @@
             '<div class="stat-list" id="wu-stats"></div>' +
             '<div id="wu-warn"></div>' +
             '<button type="button" class="btn btn-primary copy-btn" id="wu-copy">결과 복사</button>' +
-            '<div class="note-small">세전 금액이며 결근·지각 공제, 연장·야간·휴일 수당은 반영하지 않았어요. 월급제 근로자는 보통 월급에 주휴수당이 이미 포함되어 있어요.</div>' +
           '</div>' +
         '</div>';
 
@@ -183,11 +161,11 @@
 
         var warn = '';
         if (hours > 0 && hours < 15) {
-          warn = '4주 평균 1주 소정근로시간이 15시간 미만이면 주휴수당이 없어요. (근로기준법 제18조 제3항)';
+          warn = '4주 평균 1주 15시간 미만 · 주휴수당 없음';
         } else if (hours >= 15 && !attended) {
-          warn = '그 주의 소정근로일을 하나라도 결근하면 주휴수당이 생기지 않아요.';
+          warn = '소정근로일 미개근 · 주휴수당 없음';
         } else if (hours > 40) {
-          warn = '주 40시간을 넘는 시간은 주휴수당 계산에서 최대 8시간분까지만 반영돼요.';
+          warn = '주 40시간 초과분은 최대 8시간분까지만 반영';
         }
         wWarn.innerHTML = warn ? '<div class="warn-box">' + warn + '</div>' : '';
 
@@ -218,7 +196,7 @@
           '1주 급여(주휴 포함): ' + f.won(lastWeekly.weeklyTotal) + '\n' +
           '월 환산 주휴수당: ' + f.won(lastWeekly.monthlyHoliday) + '\n' +
           '월 환산 급여(주휴 포함): ' + f.won(lastWeekly.monthlyTotal) + '\n' +
-          '(출처: 동구 실무·생활 계산기)';
+          '(출처: 동구 생활 계산기)';
       });
 
       /* ───────── ② 실업급여 ───────── */
@@ -237,23 +215,23 @@
             '<div class="field">' +
               '<label for="wu-salary">월 평균급여 (퇴직 전 3개월 평균, 세전)</label>' +
               '<input type="number" id="wu-salary" inputmode="numeric" min="0" step="100000" value="3500000" />' +
-              '<span class="hint">상여·비과세를 뺀 평균임금 기준이에요. 월급 ÷ 30일로 1일 평균임금을 계산해요.</span>' +
+              '<span class="hint">상여·비과세 제외 · 월급 ÷ 30일 기준</span>' +
             '</div>' +
             '<div class="field-grid">' +
               '<div class="field">' +
                 '<label for="wu-years">고용보험 가입기간 · 근속연수 (년)</label>' +
                 '<input type="number" id="wu-years" inputmode="decimal" min="0" max="60" step="0.5" value="3" />' +
-                '<span class="hint">1년 미만은 1보다 작게 입력하세요.</span>' +
+                '<span class="hint">1년 미만은 1 미만</span>' +
               '</div>' +
               '<div class="field">' +
                 '<label for="wu-age">이직일 현재 만 나이</label>' +
                 '<input type="number" id="wu-age" inputmode="numeric" min="15" max="99" step="1" value="35" />' +
-                '<span class="hint">50세 이상은 수급일수가 늘어나요.</span>' +
+                '<span class="hint">50세 이상은 수급일수 증가</span>' +
               '</div>' +
             '</div>' +
             '<label class="check-line" for="wu-disabled">' +
               '<input type="checkbox" id="wu-disabled" />' +
-              '<span>장애인 등록자예요 <span class="hint" style="display:inline;margin:0;">— 나이와 관계없이 50세 이상과 같은 수급일수를 적용해요.</span></span>' +
+              '<span>장애인 등록자예요 <span class="hint" style="display:inline;margin:0;">(50세 이상과 동일 적용)</span></span>' +
             '</label>' +
             '<div class="info-box" id="wu-unemp-info"></div>' +
           '</div>' +
@@ -266,7 +244,6 @@
             '<div class="stat-list" id="wu-unemp-stats"></div>' +
             '<div id="wu-unemp-warn"></div>' +
             '<button type="button" class="btn btn-primary copy-btn" id="wu-unemp-copy">결과 복사</button>' +
-            '<div class="note-small">실제 수급 자격은 비자발적 이직, 이직 전 18개월간 피보험단위기간 180일 이상, 재취업 활동 등의 요건을 따로 충족해야 해요. 실제 평균임금은 퇴직 전 3개월 임금총액 ÷ 그 기간 총일수로 계산되며, 이 계산기는 월급 ÷ 30일로 근사했어요.</div>' +
           '</div>' +
         '</div>';
 
@@ -295,7 +272,7 @@
         if (salary <= 0) {
           uDaily.textContent = '-';
           uDaily.className = 'result-value';
-          uDailySub.textContent = '월 평균급여를 입력하면 계산돼요.';
+          uDailySub.textContent = '월 평균급여를 입력하세요';
           uStats.innerHTML = '';
           uWarn.innerHTML = '';
           lastUnemp = null;
@@ -337,9 +314,9 @@
         ]);
 
         var warn = '';
-        if (capped === 'cap') warn = '평균임금의 60%가 1일 상한액(' + f.won(J.cap) + ')을 넘어 상한액이 적용됐어요.';
-        else if (capped === 'floor') warn = '평균임금의 60%가 1일 하한액(' + f.won(J.floor) + ')보다 낮아 하한액이 적용됐어요.';
-        else if (capped === 'floor_over_cap') warn = '2027년 하한액(' + f.won(J.floor) + ')이 현행 상한액(' + f.won(J.cap) + ')보다 380원 높아, 8시간 기준은 하한액이 우선 적용돼요. 상한 연동 시행령 개정안(약 70,568원)이 공포되면 달라질 수 있어요.';
+        if (capped === 'cap') warn = '1일 상한액 ' + f.won(J.cap) + ' 적용';
+        else if (capped === 'floor') warn = '1일 하한액 ' + f.won(J.floor) + ' 적용';
+        else if (capped === 'floor_over_cap') warn = '하한 ' + f.won(J.floor) + ' > 현행 상한 ' + f.won(J.cap) + ' · 하한 적용';
         uWarn.innerHTML = warn ? '<div class="warn-box">' + warn + '</div>' : '';
 
         lastUnemp = { year: unempYear, salary: salary, years: years, age: age, is50: is50, baseDaily: baseDaily, raw: raw, daily: daily, days: days, total: total, capped: capped, cap: J.cap, floor: J.floor };
@@ -364,7 +341,7 @@
           '1일 구직급여액: ' + f.won(lastUnemp.daily) + ' (상한 ' + f.won(lastUnemp.cap) + ' · 하한 ' + f.won(lastUnemp.floor) + ')\n' +
           '소정급여일수: ' + lastUnemp.days + '일\n' +
           '총 예상 수급액: ' + f.won(lastUnemp.total) + '\n' +
-          '(' + (lastUnemp.year === '2027' ? '2027.1.1 이후' : '2026년') + ' 이직자 기준 · 출처: 동구 실무·생활 계산기)';
+          '(' + (lastUnemp.year === '2027' ? '2027.1.1 이후' : '2026년') + ' 이직자 기준 · 출처: 동구 생활 계산기)';
       });
 
       /* ───────── 탭 전환 ───────── */

@@ -5,10 +5,10 @@
   var f = T.fmt;
 
   var PRESETS = {
-    coupang: { label: '쿠팡', fee: 10.8, ship: 3000, note: '쿠팡 판매자 기준 — 카테고리별 판매 수수료(대략 4~11%)의 평균적인 값으로 잡았어요. 실제 수수료는 카테고리·판매 방식에 따라 다릅니다.' },
-    smart: { label: '스마트스토어', fee: 5.63, ship: 3000, note: '스마트스토어 기준 — 네이버쇼핑 매출연동 수수료(2%)와 결제·매출 연동 비용을 합친 대략적인 기본값입니다. 실제 요율은 판매 방식·연동 채널에 따라 다릅니다.' },
-    marpple: { label: '마플샵', fee: 0, ship: 0, note: '마플샵 기준 — 판매가에서 제작 원가를 뺀 금액이 크리에이터 수익이에요. 원가 칸에 제작 원가를 넣고 수수료율은 0으로 두면 됩니다. (배송비는 고객 부담이 기본)' },
-    etc: { label: '직접 입력', fee: 0, ship: 0, note: '수수료율과 배송비를 직접 넣어 계산하세요.' }
+    coupang: { label: '쿠팡', fee: 10.8, ship: 3000, note: '카테고리 평균 수수료 약 4~11% 기준' },
+    smart: { label: '스마트스토어', fee: 5.63, ship: 3000, note: '네이버쇼핑 연동 2% + 결제 수수료 기준' },
+    marpple: { label: '마플샵', fee: 0, ship: 0, note: '제작 원가는 원가 칸 · 수수료율 0%' },
+    etc: { label: '직접 입력', fee: 0, ship: 0, note: '수수료율·배송비 직접 입력' }
   };
 
   T.register({
@@ -16,7 +16,7 @@
     icon: '💰',
     name: '판매자 마진·수수료 계산기',
     tag: '판매·부업',
-    desc: '판매가·원가·수수료·배송비를 넣으면 순이익과 마진율, 손익분기 판매수량까지 바로 계산해요.',
+    desc: '순이익·마진율·손익분기 수량 계산',
     keywords: '쿠팡 스마트스토어 마플샵 수수료 마진 순이익 부업 판매',
     render: function (root, api) {
       root.innerHTML =
@@ -57,12 +57,11 @@
               '<div class="field">' +
                 '<label for="mg-fixed">월 고정비 (선택)</label>' +
                 '<input type="number" id="mg-fixed" inputmode="numeric" min="0" step="1000" value="0" />' +
-                '<span class="hint">손익분기 판매수량 계산에 써요.</span>' +
               '</div>' +
             '</div>' +
             '<label class="check-line" for="mg-vat">' +
               '<input type="checkbox" id="mg-vat" checked />' +
-              '<span>판매가에 부가세(10%)가 포함되어 있어요 <span class="hint" style="display:inline;margin:0;">— 체크하면 공급가액 기준으로 계산해요.</span></span>' +
+              '<span>판매가에 부가세(10%) 포함</span>' +
             '</label>' +
             '<div class="btn-row">' +
               '<button type="button" class="btn btn-ghost" id="mg-reset">기본값으로</button>' +
@@ -77,7 +76,6 @@
             '<div class="stat-list" id="mg-stats"></div>' +
             '<div id="mg-warn"></div>' +
             '<button type="button" class="btn btn-primary copy-btn" id="mg-copy">결과 복사</button>' +
-            '<div class="note-small">수수료율·배송비는 채널마다, 카테고리마다 달라요. 실제 정산 금액과 다를 수 있으니 참고용으로만 사용하세요.</div>' +
           '</div>' +
         '</div>';
 
@@ -145,9 +143,9 @@
         }).join('');
 
         var warn = '';
-        if (price <= 0) warn = '판매가를 입력하면 계산돼요.';
-        else if (profit < 0) warn = '개당 ' + f.won(Math.abs(profit)) + '씩 손해예요. 판매가를 올리거나 원가·수수료를 낮춰야 해요.';
-        else if (marginRate < 10) warn = '마진율이 10% 미만이에요. 반품·교환 비용까지 생각하면 남는 게 거의 없을 수 있어요.';
+        if (price <= 0) warn = '판매가를 입력하세요';
+        else if (profit < 0) warn = '개당 ' + f.won(Math.abs(profit)) + ' 손해 · 판매가 인상 또는 원가·수수료 절감 필요';
+        else if (marginRate < 10) warn = '마진율 10% 미만 · 반품·교환 비용 주의';
         els.warn.innerHTML = warn ? '<div class="warn-box">' + warn + '</div>' : '';
 
         last = {
@@ -180,7 +178,7 @@
           '개당 순이익: ' + f.won(last.profit) + '\n' +
           '마진율: ' + f.pct(last.marginRate, 1) + '\n' +
           (last.bepQty !== null ? '손익분기 판매수량: ' + f.num(last.bepQty) + '개\n' : '') +
-          '(출처: 동구 실무·생활 계산기)';
+          '(출처: 동구 생활 계산기)';
       });
 
       els.note.textContent = PRESETS.coupang.note;

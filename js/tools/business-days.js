@@ -85,7 +85,7 @@
     icon: '📅',
     name: '영업일(근무일수) 계산기',
     tag: '업무',
-    desc: '시작일부터 종료일까지 주말과 법정 공휴일(2026~2027년)을 뺀 실제 영업일 수를 세어 줘요.',
+    desc: '주말·공휴일 뺀 영업일 수 계산',
     keywords: '영업일 근무일 워크데이 공휴일 주말 날짜 계산 납기',
     render: function (root, api) {
       var today = new Date();
@@ -124,14 +124,6 @@
               '<input type="checkbox" id="bd-sat" />' +
               '<span>토요일도 근무일로 계산 (주 6일 근무)</span>' +
             '</label>' +
-            '<div class="info-box">' +
-              '<strong>2026~2027년 법정 공휴일을 반영했어요</strong>' +
-              '<ul>' +
-                '<li>2027년: 공휴일 24일 중 평일 공휴일 15일(대체공휴일 7일 포함) — 설 연휴 2/6~9, 추석 연휴 9/14~16</li>' +
-                '<li>2026년: 공휴일 22일 중 평일 공휴일 16일(대체공휴일 4일·6/3 지방선거일 포함)</li>' +
-                '<li>2028년 이후 날짜는 공휴일 없이 주말만 제외해 계산해요.</li>' +
-              '</ul>' +
-            '</div>' +
           '</div>' +
           '<div class="result-card">' +
             '<div class="result-main">' +
@@ -142,7 +134,6 @@
             '<div class="stat-list" id="bd-stats"></div>' +
             '<div id="bd-holiday-list"></div>' +
             '<button type="button" class="btn btn-primary copy-btn" id="bd-copy">결과 복사</button>' +
-            '<div class="note-small">주말·공휴일만 뺀 계산이에요. 회사 휴무일·연차·임시공휴일은 반영되지 않으니 납기 약속 전에 한 번 더 확인하세요.</div>' +
           '</div>' +
         '</div>';
 
@@ -237,7 +228,7 @@
           last.start + ' ~ ' + last.end + '\n' +
           '전체 ' + f.num(last.total) + '일 중 주말 ' + f.num(last.weekend) + '일, 공휴일 ' + f.num(last.holiday) + '일 제외\n' +
           '영업일: ' + f.num(last.business) + '일\n' +
-          '(출처: 동구 실무·생활 계산기)';
+          '(출처: 동구 생활 계산기)';
       });
 
       calc();

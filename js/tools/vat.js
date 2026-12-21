@@ -11,7 +11,7 @@
     icon: '🧮',
     name: '부가세 · 공급가액 계산기',
     tag: '사업·세무',
-    desc: '합계액을 넣으면 공급가액과 부가세가, 공급가액을 넣으면 합계액이 바로 나와요. 양방향 즉시 계산.',
+    desc: '합계액 ↔ 공급가액·부가세 양방향 계산',
     keywords: '부가세 VAT 공급가액 합계액 세금계산서 계산서 10%',
     render: function (root, api) {
       root.innerHTML =
@@ -21,12 +21,11 @@
             '<div class="field">' +
               '<label for="vt-total">합계액 (부가세 포함)</label>' +
               '<input type="number" id="vt-total" inputmode="numeric" min="0" step="1000" value="1100000" />' +
-              '<span class="hint">받은 금액·결제 금액을 넣어 보세요.</span>' +
             '</div>' +
             '<div class="field">' +
               '<label for="vt-supply">공급가액 (부가세 제외)</label>' +
               '<input type="number" id="vt-supply" inputmode="numeric" min="0" step="1000" value="1000000" />' +
-              '<span class="hint">둘 중 아무 곳이나 고치면 반대쪽이 바로 바뀌어요.</span>' +
+              '<span class="hint">어느 쪽을 고쳐도 반대쪽 자동 계산</span>' +
             '</div>' +
             '<div class="field">' +
               '<label for="vt-rate">부가세율 (%)</label>' +
@@ -35,14 +34,6 @@
                 '<button type="button" class="preset-chip" data-rate="10">일반 10%</button>' +
                 '<button type="button" class="preset-chip" data-rate="0">면세 0%</button>' +
               '</div>' +
-            '</div>' +
-            '<div class="info-box">' +
-              '<strong>이렇게 계산해요</strong>' +
-              '<ul>' +
-                '<li>합계액 = 공급가액 + 부가세</li>' +
-                '<li>부가세 = 공급가액 × 세율</li>' +
-                '<li>합계액에서 거꾸로 구할 때: 공급가액 = 합계액 ÷ (1 + 세율)</li>' +
-              '</ul>' +
             '</div>' +
           '</div>' +
           '<div class="result-card">' +
@@ -53,7 +44,6 @@
             '</div>' +
             '<div class="stat-list" id="vt-stats"></div>' +
             '<button type="button" class="btn btn-primary copy-btn" id="vt-copy">결과 복사</button>' +
-            '<div class="note-small">세금계산서의 원 단위 처리(절사·반올림)는 거래처·회계 프로그램에 따라 조금씩 달라요. 신고 전 한 번 더 확인하세요.</div>' +
           '</div>' +
         '</div>';
 
@@ -123,7 +113,7 @@
           '공급가액: ' + f.won(last.supply) + '\n' +
           '부가세: ' + f.won(last.vat) + '\n' +
           '합계액: ' + f.won(last.total) + '\n' +
-          '(출처: 동구 실무·생활 계산기)';
+          '(출처: 동구 생활 계산기)';
       });
 
       setBoth(1000000);

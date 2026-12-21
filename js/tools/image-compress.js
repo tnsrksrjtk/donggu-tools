@@ -12,7 +12,7 @@
     icon: '🖼️',
     name: '이미지 용량 줄이기 / 크기 변환',
     tag: '사진·파일',
-    desc: '사진을 올리면 브라우저 안에서 JPG·WebP로 압축하고 크기를 줄여 바로 내려받아요. 업로드 없음.',
+    desc: '사진 압축·크기 변환 (업로드 없음)',
     keywords: '이미지 압축 사진 용량 줄이기 리사이즈 크기 변환 jpg webp png',
     render: function (root, api) {
       root.innerHTML =
@@ -22,7 +22,7 @@
             '<div class="dropzone" id="ic-drop" tabindex="0" role="button" aria-label="사진 선택 또는 끌어다 놓기">' +
               '<span class="dz-icon" aria-hidden="true">🖼️</span>' +
               '<strong>사진을 끌어다 놓거나 눌러서 선택</strong>' +
-              '<span class="hint" style="margin:0">JPG · PNG · WebP · GIF(첫 장) · 보통 20MB 이하</span>' +
+              '<span class="hint" style="margin:0">JPG · PNG · WebP · GIF · 20MB 이하</span>' +
               '<input type="file" id="ic-file" accept="image/*" hidden />' +
             '</div>' +
             '<div class="field-grid">' +
@@ -37,13 +37,13 @@
               '<div class="field">' +
                 '<label for="ic-size">최대 긴 변 (px)</label>' +
                 '<input type="number" id="ic-size" inputmode="numeric" min="40" max="8000" step="10" value="1280" />' +
-                '<span class="hint">원본이 더 작으면 그대로 둬요.</span>' +
+                '<span class="hint">원본이 작으면 그대로 유지</span>' +
               '</div>' +
             '</div>' +
             '<div class="field">' +
               '<label for="ic-quality">압축 품질 <strong id="ic-quality-val" style="color:var(--primary)">80</strong>%</label>' +
               '<input type="range" id="ic-quality" min="10" max="100" step="5" value="80" />' +
-              '<span class="hint">70~85%면 눈으로 구분하기 어려울 만큼 작아져요. PNG는 품질 설정이 적용되지 않아요.</span>' +
+              '<span class="hint">70~85% 권장 · PNG는 품질 설정 미적용</span>' +
             '</div>' +
             '<div class="preset-row" aria-label="크기 빠른 선택">' +
               '<button type="button" class="preset-chip" data-size="1920">1920px (FHD)</button>' +
@@ -55,7 +55,6 @@
               '<button type="button" class="btn btn-primary" id="ic-run" disabled>압축 · 변환하기</button>' +
               '<button type="button" class="btn btn-ghost" id="ic-clear" disabled>비우기</button>' +
             '</div>' +
-            '<div class="note-small">사진은 서버로 올라가지 않고 이 브라우저 안에서만 처리돼요. 창을 닫으면 남는 파일이 없어요.</div>' +
           '</div>' +
           '<div class="result-card">' +
             '<div class="result-main">' +

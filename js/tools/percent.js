@@ -25,7 +25,7 @@
     icon: '📊',
     name: '퍼센트·증감률·할인율 계산기',
     tag: '생활 계산',
-    desc: 'A의 B%, A에서 B로 몇 % 증감했는지, 정가에서 할인가까지 한 번에 계산해요.',
+    desc: 'A의 B% · 증감률 · 할인가 계산',
     keywords: '퍼센트 증감률 증가율 감소율 할인율 할인가 정가 비율 프로모션 세일',
     render: function (root, api) {
       root.innerHTML =
@@ -64,14 +64,6 @@
               '<button type="button" class="preset-chip" data-pct="20">20%</button>' +
               '<button type="button" class="preset-chip" data-pct="50">50%</button>' +
             '</div>' +
-            '<div class="info-box">' +
-              '<strong>이렇게 계산해요</strong>' +
-              '<ul>' +
-                '<li>A의 B% = A × B ÷ 100</li>' +
-                '<li>B% 더한 값 = A × (1 + B ÷ 100)</li>' +
-                '<li>B% 뺀 값 = A × (1 − B ÷ 100)</li>' +
-              '</ul>' +
-            '</div>' +
           '</div>' +
           '<div class="result-card">' +
             '<div class="result-main">' +
@@ -81,7 +73,6 @@
             '</div>' +
             '<div class="stat-list" id="pc-of-stats"></div>' +
             '<button type="button" class="btn btn-primary copy-btn" id="pc-of-copy">결과 복사</button>' +
-            '<div class="note-small">원 단위·소수점 반올림은 화면에 표시된 자릿수를 기준으로 한 참고값이에요.</div>' +
           '</div>' +
         '</div>';
 
@@ -131,7 +122,7 @@
           plain(lastOf.a) + '의 ' + plain(lastOf.b) + '% = ' + plain(lastOf.part) + '\n' +
           '+ ' + plain(lastOf.b) + '%: ' + plain(lastOf.plus) + '\n' +
           '- ' + plain(lastOf.b) + '%: ' + plain(Math.max(0, lastOf.minus)) + '\n' +
-          '(출처: 동구 실무·생활 계산기)';
+          '(출처: 동구 생활 계산기)';
       });
 
       /* ───────── ② 증감률 ───────── */
@@ -149,14 +140,6 @@
                 '<input type="number" id="pc-ch-b" inputmode="decimal" step="100" value="10000" />' +
               '</div>' +
             '</div>' +
-            '<div class="info-box">' +
-              '<strong>이렇게 계산해요</strong>' +
-              '<ul>' +
-                '<li>증감률 (%) = (B − A) ÷ A × 100</li>' +
-                '<li>차이가 +(플러스)면 증가율, −(마이너스)면 감소율이에요.</li>' +
-                '<li>가격·매출·단가·수량 등 무엇이든 같은 방식으로 계산돼요.</li>' +
-              '</ul>' +
-            '</div>' +
           '</div>' +
           '<div class="result-card">' +
             '<div class="result-main">' +
@@ -167,7 +150,6 @@
             '<div class="stat-list" id="pc-ch-stats"></div>' +
             '<div id="pc-ch-warn"></div>' +
             '<button type="button" class="btn btn-primary copy-btn" id="pc-ch-copy">결과 복사</button>' +
-            '<div class="note-small">증감률은 이전 값(A)을 기준으로 계산해요. A가 0이면 계산할 수 없어요.</div>' +
           '</div>' +
         '</div>';
 
@@ -187,7 +169,7 @@
         if (a === 0) {
           chMain.textContent = '-';
           chMain.className = 'result-value';
-          chSub.textContent = '이전 값(A)이 0이면 증감률을 계산할 수 없어요.';
+          chSub.textContent = '이전 값(A)이 0 · 계산 불가';
           chStats.innerHTML = statRows([
             ['A (이전 값)', plain(a)],
             ['B (이후 값)', plain(b)],
@@ -228,7 +210,7 @@
           plain(lastCh.a) + ' → ' + plain(lastCh.b) + '\n' +
           '차이: ' + signed(lastCh.diff) + '\n' +
           '증감률: ' + (lastCh.rate > 0 ? '+' : '') + lastCh.rate.toFixed(2).replace(/\.00$/, '') + '% (' + lastCh.dir + ')\n' +
-          '(출처: 동구 실무·생활 계산기)';
+          '(출처: 동구 생활 계산기)';
       });
 
       /* ───────── ③ 할인가 ───────── */
@@ -253,14 +235,6 @@
               '<button type="button" class="preset-chip" data-rate="50">50%</button>' +
               '<button type="button" class="preset-chip" data-rate="70">70%</button>' +
             '</div>' +
-            '<div class="info-box">' +
-              '<strong>이렇게 계산해요</strong>' +
-              '<ul>' +
-                '<li>할인 금액 = 정가 × 할인율 ÷ 100</li>' +
-                '<li>할인가 = 정가 − 할인 금액 = 정가 × (1 − 할인율 ÷ 100)</li>' +
-                '<li>쿠폰·세일·정율 인하 등에 그대로 써 볼 수 있어요.</li>' +
-              '</ul>' +
-            '</div>' +
           '</div>' +
           '<div class="result-card">' +
             '<div class="result-main">' +
@@ -271,7 +245,6 @@
             '<div class="stat-list" id="pc-dc-stats"></div>' +
             '<div id="pc-dc-warn"></div>' +
             '<button type="button" class="btn btn-primary copy-btn" id="pc-dc-copy">결과 복사</button>' +
-            '<div class="note-small">배송비·쿠폰 중복 할인·부가세 포함 여부에 따라 실제 결제 금액은 달라질 수 있어요.</div>' +
           '</div>' +
         '</div>';
 
@@ -321,7 +294,7 @@
           '정가: ' + f.won(lastDc.price) + ' / 할인율: ' + lastDc.rate.toFixed(lastDc.rate % 1 === 0 ? 0 : 2) + '%\n' +
           '절약 금액: ' + f.won(lastDc.saved) + '\n' +
           '할인가: ' + f.won(lastDc.finalPrice) + '\n' +
-          '(출처: 동구 실무·생활 계산기)';
+          '(출처: 동구 생활 계산기)';
       });
 
       /* ───────── 탭 전환 ───────── */
