@@ -1,4 +1,4 @@
-/* 영업일(근무일수) 계산기 — 2026년 한국 공휴일 반영 */
+/* 영업일(근무일수) 계산기 — 2026~2027년 한국 법정 공휴일 반영 */
 (function () {
   'use strict';
   var T = window.DongguTools;
@@ -30,6 +30,39 @@
     '2026-12-25': '성탄절'
   };
 
+  /* 2027년 관공서 공휴일 (우주항공청 「2027년 월력요항」, 24일 · 대체공휴일 7일) */
+  var HOLIDAYS_2027 = {
+    '2027-01-01': '신정',
+    '2027-02-06': '설날 연휴',
+    '2027-02-07': '설날',
+    '2027-02-08': '설날 연휴',
+    '2027-02-09': '대체공휴일(설날)',
+    '2027-03-01': '삼일절',
+    '2027-05-01': '노동절',
+    '2027-05-03': '대체공휴일(노동절)',
+    '2027-05-05': '어린이날',
+    '2027-05-13': '부처님오신날',
+    '2027-06-06': '현충일',
+    '2027-07-17': '제헌절',
+    '2027-07-19': '대체공휴일(제헌절)',
+    '2027-08-15': '광복절',
+    '2027-08-16': '대체공휴일(광복절)',
+    '2027-09-14': '추석 연휴',
+    '2027-09-15': '추석',
+    '2027-09-16': '추석 연휴',
+    '2027-10-03': '개천절',
+    '2027-10-04': '대체공휴일(개천절)',
+    '2027-10-09': '한글날',
+    '2027-10-11': '대체공휴일(한글날)',
+    '2027-12-25': '기독탄신일',
+    '2027-12-27': '대체공휴일(기독탄신일)'
+  };
+
+  var HOLIDAYS = {};
+  [HOLIDAYS_2026, HOLIDAYS_2027].forEach(function (h) {
+    Object.keys(h).forEach(function (k) { HOLIDAYS[k] = h[k]; });
+  });
+
   function toDate(str) {
     if (!str) return null;
     var p = String(str).split('-');
@@ -52,7 +85,7 @@
     icon: '📅',
     name: '영업일(근무일수) 계산기',
     tag: '업무',
-    desc: '시작일부터 종료일까지 주말과 2026년 공휴일을 뺀 실제 영업일 수를 세어 줘요.',
+    desc: '시작일부터 종료일까지 주말과 법정 공휴일(2026~2027년)을 뺀 실제 영업일 수를 세어 줘요.',
     keywords: '영업일 근무일 워크데이 공휴일 주말 날짜 계산 납기',
     render: function (root, api) {
       var today = new Date();
@@ -85,18 +118,18 @@
             '</label>' +
             '<label class="check-line" for="bd-holiday">' +
               '<input type="checkbox" id="bd-holiday" checked />' +
-              '<span>2026년 공휴일 제외</span>' +
+              '<span>법정 공휴일 제외 (2026~2027년)</span>' +
             '</label>' +
             '<label class="check-line" for="bd-sat">' +
               '<input type="checkbox" id="bd-sat" />' +
               '<span>토요일도 근무일로 계산 (주 6일 근무)</span>' +
             '</label>' +
             '<div class="info-box">' +
-              '<strong>2026년 공휴일을 반영했어요</strong>' +
+              '<strong>2026~2027년 법정 공휴일을 반영했어요</strong>' +
               '<ul>' +
-                '<li>설 연휴 2/16~18, 추석 연휴 9/24~26, 대체공휴일 4일 포함</li>' +
-                '<li>2026년 공휴일 22일 중 평일 공휴일은 16일(선거일 포함)</li>' +
-                '<li>2027년 이후 날짜는 공휴일 없이 주말만 제외해 계산해요.</li>' +
+                '<li>2027년: 공휴일 24일 중 평일 공휴일 15일(대체공휴일 7일 포함) — 설 연휴 2/6~9, 추석 연휴 9/14~16</li>' +
+                '<li>2026년: 공휴일 22일 중 평일 공휴일 16일(대체공휴일 4일·6/3 지방선거일 포함)</li>' +
+                '<li>2028년 이후 날짜는 공휴일 없이 주말만 제외해 계산해요.</li>' +
               '</ul>' +
             '</div>' +
           '</div>' +
@@ -147,7 +180,7 @@
           var key = iso(cur);
           var wd = cur.getDay();
           var isWeekend = wd === 0 || (wd === 6 && !satWork.checked);
-          var isHoliday = useHoliday.checked && !!HOLIDAYS_2026[key];
+          var isHoliday = useHoliday.checked && !!HOLIDAYS[key];
           var counts = incStart.checked || cur.getTime() !== s.getTime();
 
           if (counts) {
@@ -155,7 +188,7 @@
             if (isWeekend) weekendDays++;
             else if (isHoliday) {
               holidayDays++;
-              excluded.push(key + ' ' + HOLIDAYS_2026[key]);
+              excluded.push(key + ' ' + HOLIDAYS[key]);
             } else business++;
           }
           cur = addDays(cur, 1);

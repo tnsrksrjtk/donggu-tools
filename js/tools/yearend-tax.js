@@ -1,4 +1,4 @@
-/* 연말정산 공제 · 환급 계산기 (2026년 귀속 기준 모의 계산) */
+/* 연말정산 공제 · 환급 계산기 (2027년 귀속 기준 기본 · 2026년 귀속 선택 가능 · 모의 계산) */
 (function () {
   'use strict';
   var T = window.DongguTools;
@@ -16,9 +16,39 @@
     { upTo: Infinity, rate: 0.45, cut: 65940000 }
   ];
 
-  /* 2026년 국민연금 기준소득월액 상·하한 (2026.7~2027.6) */
+  /* 국민연금 기준소득월액 상한 (2026.7~2027.6 적용, 2027.7부터는 2027.3 고시 예정) */
   var PENSION_MAX_MONTHLY = 6590000;
-  var PENSION_RATE = 0.0475;
+  /* 귀속 연도별 국민연금 근로자 부담률: 2026년 4.75% → 2027년 5.0% (전체 9.5% → 10.0%) */
+  var PENSION_RATE_BY_YEAR = { '2027': 0.05, '2026': 0.0475 };
+
+  var YEAR_HINTS = {
+    '2027': '2027년 1~12월 소득 기준(2028년 초 정산). 2027년 1~2월에 하는 이번 연말정산은 2026년 귀속이에요 — 2026년을 고르세요.',
+    '2026': '2026년 1~12월 소득 기준(2027년 1~2월 정산). 국민연금 4.75%·고향사랑기부금 2026년 기준을 써요.'
+  };
+
+  var INFO_HTML = {
+    '2027':
+      '<strong>2027년 귀속 기준을 반영했어요</strong>' +
+      '<ul>' +
+        '<li><strong>국민연금</strong>: 근로자 5.0%(2026년 4.75%)로 자동 추정 — 실제 공제액은 급여명세서의 국민연금 납입액을 확인하세요.</li>' +
+        '<li><strong>연금저축·IRP</strong>: 연금저축 600만 + IRP 300만 = 최대 900만 원, 총급여 5,500만 원 이하 16.5% · 초과 13.2% (지방소득세 포함). 2027년부터 청년은 소득과 관계없이 15%(지방세 포함 16.5%) — 이 계산기는 일반 공제율로 계산해요.</li>' +
+        '<li><strong>신용카드·체크카드</strong>: 사용액 합계가 총급여의 25%를 넘는 부분부터 신용 15% · 체크·현금 30%, 기본한도 300만 원(총급여 7천만 원 초과 250만 원). 2027년부터 대중교통 40% 별도 공제는 없어져요.</li>' +
+        '<li><strong>고향사랑기부금</strong>: 10만 원까지 전액, 10~20만 원 44%, 20만 원 초과 16.5% (지방소득세 포함, 연 2,000만 원 한도). 2027년부터 지방우대권역(3·4권역)은 공제율이 더 높아요 — 이 계산기는 1·2권역 기준이에요.</li>' +
+        '<li><strong>부양가족 기본공제</strong>: 1인 150만 원(2027년부터 소득 요건 소득금액 300만 원·총급여 750만 원 이하).</li>' +
+      '</ul>',
+    '2026':
+      '<strong>2026년 귀속 기준을 반영했어요</strong>' +
+      '<ul>' +
+        '<li><strong>연금저축·IRP</strong>: 연금저축 600만 + IRP 300만 = 최대 900만 원, 총급여 5,500만 원 이하 16.5% · 초과 13.2% (지방소득세 포함)</li>' +
+        '<li><strong>신용카드·체크카드</strong>: 사용액 합계가 총급여의 25%를 넘는 부분부터 신용 15% · 체크·현금 30%, 한도 300만 원(총급여 7천만 원 초과 250만 원)</li>' +
+        '<li><strong>고향사랑기부금</strong>: 10만 원까지 전액, 10~20만 원 44%, 20만 원 초과 16.5% (지방소득세 포함, 연 2,000만 원 한도)</li>' +
+      '</ul>'
+  };
+
+  var NOTE_HTML = {
+    '2027': '근로소득만 있는 직장인 기준 <strong>모의 계산</strong>이에요. 의료비·교육비·보장성보험료·월세 등 다른 공제와 회사 급여 구성에 따라 실제 환급액은 달라질 수 있어요. 국민연금은 총급여의 5.0%로 자동 추정했고, 표준세액공제(13만 원)는 다른 특별세액공제를 받지 않는 경우를 가정했어요.',
+    '2026': '근로소득만 있는 직장인 기준 <strong>모의 계산</strong>이에요. 의료비·교육비·보장성보험료·월세 등 다른 공제와 회사 급여 구성에 따라 실제 환급액은 달라질 수 있어요. 국민연금은 총급여의 4.75%로 자동 추정했고, 표준세액공제(13만 원)는 다른 특별세액공제를 받지 않는 경우를 가정했어요.'
+  };
 
   function floor10(n) { return Math.floor(n / 10) * 10; }
 
@@ -90,15 +120,16 @@
   function compute(p) {
     var gross = Math.max(0, p.gross);
     var dependents = Math.max(1, Math.min(20, Math.round(p.dependents)));
+    var pensionRate = PENSION_RATE_BY_YEAR[p.year] || PENSION_RATE_BY_YEAR['2027'];
 
     /* 1) 근로소득공제 */
     var earned = earnedDeduction(gross);
     var earnedIncome = Math.max(0, gross - earned);
 
-    /* 2) 국민연금 보험료 소득공제 (근로자 4.75%, 기준소득월액 상한 659만 원으로 추정) */
+    /* 2) 국민연금 보험료 소득공제 (근로자 5.0% / 2026년 4.75%, 기준소득월액 상한 659만 원으로 추정) */
     var monthly = gross / 12;
     var pensionBaseMonthly = Math.min(monthly, PENSION_MAX_MONTHLY);
-    var nationalPension = pensionBaseMonthly * PENSION_RATE * 12;
+    var nationalPension = pensionBaseMonthly * pensionRate * 12;
 
     /* 3) 기본공제 (1인 150만 원) */
     var personal = dependents * 1500000;
@@ -164,13 +195,21 @@
     icon: '🧾',
     name: '연말정산 공제·환급 계산기',
     tag: '세금·연말정산',
-    desc: '총급여와 기납부세액을 넣으면 연금저축·IRP, 신용·체크카드, 고향사랑기부금 공제를 반영해 예상 환급액을 계산해요.',
+    desc: '총급여와 기납부세액을 넣으면 연금저축·IRP, 신용·체크카드, 고향사랑기부금 공제를 반영해 2027년 귀속 기준 예상 환급액을 계산해요.',
     keywords: '연말정산 환급 세액공제 소득공제 연금저축 IRP 신용카드 체크카드 고향사랑기부금 13월의월급',
     render: function (root, api) {
       root.innerHTML =
         '<div class="tool-layout">' +
           '<div class="panel">' +
             '<h2>연말정산 정보 입력</h2>' +
+            '<div class="field">' +
+              '<label>귀속 연도</label>' +
+              '<div class="segmented" id="yt-year" role="group" aria-label="귀속 연도">' +
+                '<button type="button" class="seg-btn is-active" data-year="2027">2027년 귀속</button>' +
+                '<button type="button" class="seg-btn" data-year="2026">2026년 귀속</button>' +
+              '</div>' +
+              '<span class="hint" id="yt-year-hint"></span>' +
+            '</div>' +
             '<div class="field">' +
               '<label for="yt-gross">총급여 (연간, 비과세 제외)</label>' +
               '<input type="number" id="yt-gross" inputmode="numeric" min="0" step="1000000" value="48000000" />' +
@@ -213,14 +252,7 @@
                 '<span class="hint">공제율 30%</span>' +
               '</div>' +
             '</div>' +
-            '<div class="info-box">' +
-              '<strong>2026년 귀속 기준을 반영했어요</strong>' +
-              '<ul>' +
-                '<li><strong>연금저축·IRP</strong>: 연금저축 600만 + IRP 300만 = 최대 900만 원, 총급여 5,500만 원 이하 16.5% · 초과 13.2% (지방소득세 포함)</li>' +
-                '<li><strong>신용카드·체크카드</strong>: 사용액 합계가 총급여의 25%를 넘는 부분부터 신용 15% · 체크·현금 30%, 한도 300만 원(총급여 7천만 원 초과 250만 원)</li>' +
-                '<li><strong>고향사랑기부금</strong>: 10만 원까지 전액, 10~20만 원 44%, 20만 원 초과 16.5% (지방소득세 포함, 연 2,000만 원 한도)</li>' +
-              '</ul>' +
-            '</div>' +
+            '<div class="info-box" id="yt-info"></div>' +
           '</div>' +
           '<div class="result-card">' +
             '<div class="result-main">' +
@@ -232,7 +264,7 @@
             '<div id="yt-warn"></div>' +
             '<div id="yt-tips"></div>' +
             '<button type="button" class="btn btn-primary copy-btn" id="yt-copy">결과 복사</button>' +
-            '<div class="note-small">근로소득만 있는 직장인 기준 <strong>모의 계산</strong>이에요. 의료비·교육비·보장성보험료·월세 등 다른 공제와 회사 급여 구성에 따라 실제 환급액은 달라질 수 있어요. 국민연금은 총급여의 4.75%로 자동 추정했고, 표준세액공제(13만 원)는 다른 특별세액공제를 받지 않는 경우를 가정했어요.</div>' +
+            '<div class="note-small" id="yt-note"></div>' +
           '</div>' +
         '</div>';
 
@@ -242,12 +274,24 @@
         pension: $('yt-pension'), irp: $('yt-irp'), hometown: $('yt-hometown'),
         card: $('yt-card'), check: $('yt-check'),
         mainLabel: $('yt-main-label'), main: $('yt-main'), sub: $('yt-sub'),
-        stats: $('yt-stats'), warn: $('yt-warn'), tips: $('yt-tips')
+        stats: $('yt-stats'), warn: $('yt-warn'), tips: $('yt-tips'),
+        yearHint: $('yt-year-hint'), info: $('yt-info'), note: $('yt-note')
       };
+      var year = '2027';
       var last = null;
+
+      function applyYear() {
+        els.info.innerHTML = INFO_HTML[year];
+        els.note.innerHTML = NOTE_HTML[year];
+        els.yearHint.textContent = YEAR_HINTS[year];
+        root.querySelectorAll('#yt-year [data-year]').forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-year') === year);
+        });
+      }
 
       function readParams() {
         return {
+          year: year,
           gross: Math.max(0, api.numVal(els.gross)),
           prepaid: Math.max(0, api.numVal(els.prepaid)),
           dependents: Math.max(1, Math.min(20, Math.round(api.numVal(els.dep)) || 1)),
@@ -341,7 +385,7 @@
         var tips = [];
         if (r.pensionEligible > 0) {
           var noPension = compute({
-            gross: p.gross, dependents: p.dependents, pensionSave: 0, irp: 0,
+            year: p.year, gross: p.gross, dependents: p.dependents, pensionSave: 0, irp: 0,
             hometown: p.hometown, card: p.card, check: p.check, prepaid: 0
           });
           var pensionSaving = Math.max(0, noPension.totalTax - r.totalTax);
@@ -350,7 +394,7 @@
         }
         if (p.card > 0 || p.check > 0) {
           var noCard = compute({
-            gross: p.gross, dependents: p.dependents, pensionSave: p.pensionSave, irp: p.irp,
+            year: p.year, gross: p.gross, dependents: p.dependents, pensionSave: p.pensionSave, irp: p.irp,
             hometown: p.hometown, card: 0, check: 0, prepaid: 0
           });
           var cardSaving = Math.max(0, noCard.totalTax - r.totalTax);
@@ -365,7 +409,7 @@
         }
         if (r.donation > 0) {
           var noHome = compute({
-            gross: p.gross, dependents: p.dependents, pensionSave: p.pensionSave, irp: p.irp,
+            year: p.year, gross: p.gross, dependents: p.dependents, pensionSave: p.pensionSave, irp: p.irp,
             hometown: 0, card: p.card, check: p.check, prepaid: 0
           });
           var homeSaving = Math.max(0, noHome.totalTax - r.totalTax);
@@ -379,6 +423,13 @@
       [els.gross, els.prepaid, els.dep, els.pension, els.irp, els.hometown, els.card, els.check].forEach(function (el) {
         el.addEventListener('input', calc);
         el.addEventListener('change', calc);
+      });
+      root.querySelectorAll('#yt-year [data-year]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          year = b.getAttribute('data-year');
+          applyYear();
+          calc();
+        });
       });
 
       api.bindCopy($('yt-copy'), function () {
@@ -398,9 +449,10 @@
         } else {
           out += '기납부세액을 입력하면 환급·추가 납부액이 계산돼요.\n';
         }
-        return out + '(2026년 귀속 기준 모의 계산 · 동구 실무·생활 계산기)';
+        return out + '(' + p.year + '년 귀속 기준 모의 계산 · 동구 실무·생활 계산기)';
       });
 
+      applyYear();
       calc();
     }
   });

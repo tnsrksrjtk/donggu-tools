@@ -1,13 +1,47 @@
-/* 주휴수당 · 실업급여 계산기 (2026년 기준) */
+/* 주휴수당 · 실업급여 계산기 (2027년 기준 기본 · 2026년 선택 가능) */
 (function () {
   'use strict';
   var T = window.DongguTools;
   var f = T.fmt;
 
+  var MIN_WAGE_2027 = 10700;      /* 2027년 최저임금 (시간급, 고용노동부고시 제2026-60호) */
   var MIN_WAGE_2026 = 10320;      /* 2026년 최저임금 (시간급) */
   var WEEKS_PER_MONTH = 365 / 7 / 12; /* 약 4.345주 */
-  var JOB_SEEK_CAP = 68100;       /* 2026.1.1 이후 이직자 1일 상한액 */
-  var JOB_SEEK_FLOOR = 66048;     /* 2026년 최저임금 10,320 × 80% × 8시간 */
+
+  /* 이직일 기준 연도별 구직급여 상·하한 (1일 8시간 기준) */
+  var JOB_SEEK = {
+    '2027': {
+      cap: 68100,     /* 현행 고용보험법 시행령 제68조 (기초일액 상한 113,500원 × 60%). 하한 연동 개정안(약 70,568원)은 공포 전 */
+      floor: 68480    /* 2027년 최저임금 10,700 × 80% × 8시간 */
+    },
+    '2026': {
+      cap: 68100,     /* 2026.1.1 이후 이직자 1일 상한액 */
+      floor: 66048    /* 2026년 최저임금 10,320 × 80% × 8시간 */
+    }
+  };
+
+  var UNEMP_HINTS = {
+    '2027': '2027년 1월 1일 이후 이직자 기준 — 하한 68,480원(최저임금 10,700원 × 80% × 8시간) · 현행 상한 68,100원',
+    '2026': '2026년에 이직한 분 기준 — 상한 68,100원 · 하한 66,048원(최저임금 10,320원 × 80% × 8시간)'
+  };
+
+  var UNEMP_INFO = {
+    '2027':
+      '<strong>2027년 1월 1일 이후 이직자 기준</strong>' +
+      '<ul>' +
+        '<li>1일 구직급여 = 1일 평균임금의 60%. <strong>하한 68,480원</strong>(2027년 최저임금 10,700원 × 80% × 8시간) · 현행 <strong>상한 68,100원</strong></li>' +
+        '<li>2027년은 하한이 현행 상한보다 380원 높아, 8시간 기준은 하한액(68,480원)이 우선 적용돼요(고용보험법 제46조 제2항).</li>' +
+        '<li>상한을 최저임금에 연동(약 70,568원)하는 시행령 개정안은 2026년 12월 현재 공포 전이라 현행 68,100원 기준으로 계산해요.</li>' +
+        '<li>소정급여일수: 1년 미만 120일 / 1~3년 150·180일 / 3~5년 180·210일 / 5~10년 210·240일 / 10년 이상 240·270일 (뒤 숫자는 50세 이상·장애인)</li>' +
+      '</ul>',
+    '2026':
+      '<strong>2026년 1월 1일 이후 이직자 기준</strong>' +
+      '<ul>' +
+        '<li>1일 구직급여 = 1일 평균임금의 60% (상한 68,100원 · 하한 66,048원, 8시간 기준)</li>' +
+        '<li>하한액 = 2026년 최저임금 10,320원 × 80% × 8시간. 1일 소정근로시간이 8시간 미만이면 하한액도 시간에 비례해 낮아져요.</li>' +
+        '<li>소정급여일수: 1년 미만 120일 / 1~3년 150·180일 / 3~5년 180·210일 / 5~10년 210·240일 / 10년 이상 240·270일 (뒤 숫자는 50세 이상·장애인)</li>' +
+      '</ul>'
+  };
 
   /* 연령·고용보험 가입기간별 소정급여일수 (고용보험법 별표 1) */
   function benefitDays(years, is50) {
@@ -57,8 +91,8 @@
             '<div class="field-grid">' +
               '<div class="field">' +
                 '<label for="wu-wage">시급 (원)</label>' +
-                '<input type="number" id="wu-wage" inputmode="numeric" min="0" step="10" value="10320" />' +
-                '<span class="hint">2026년 최저임금은 10,320원이에요.</span>' +
+                '<input type="number" id="wu-wage" inputmode="numeric" min="0" step="10" value="10700" />' +
+                '<span class="hint">2027년 최저임금은 10,700원이에요(월 환산 2,236,300원).</span>' +
               '</div>' +
               '<div class="field">' +
                 '<label for="wu-hours">1주 소정근로시간 (시간)</label>' +
@@ -67,7 +101,7 @@
               '</div>' +
             '</div>' +
             '<div class="preset-row" aria-label="시급 빠른 선택">' +
-              '<button type="button" class="preset-chip" data-wage="10320">최저시급 10,320</button>' +
+              '<button type="button" class="preset-chip" data-wage="10700">최저시급 10,700</button>' +
               '<button type="button" class="preset-chip" data-wage="11000">11,000</button>' +
               '<button type="button" class="preset-chip" data-wage="12000">12,000</button>' +
               '<button type="button" class="preset-chip" data-wage="15000">15,000</button>' +
@@ -193,6 +227,14 @@
           '<div class="panel">' +
             '<h2>이직 정보 입력</h2>' +
             '<div class="field">' +
+              '<label>이직일 기준</label>' +
+              '<div class="segmented" id="wu-year" role="group" aria-label="이직일 기준">' +
+                '<button type="button" class="seg-btn is-active" data-year="2027">2027년 이후 이직</button>' +
+                '<button type="button" class="seg-btn" data-year="2026">2026년 이직</button>' +
+              '</div>' +
+              '<span class="hint" id="wu-year-hint"></span>' +
+            '</div>' +
+            '<div class="field">' +
               '<label for="wu-salary">월 평균급여 (퇴직 전 3개월 평균, 세전)</label>' +
               '<input type="number" id="wu-salary" inputmode="numeric" min="0" step="100000" value="3500000" />' +
               '<span class="hint">상여·비과세를 뺀 평균임금 기준이에요. 월급 ÷ 30일로 1일 평균임금을 계산해요.</span>' +
@@ -213,14 +255,7 @@
               '<input type="checkbox" id="wu-disabled" />' +
               '<span>장애인 등록자예요 <span class="hint" style="display:inline;margin:0;">— 나이와 관계없이 50세 이상과 같은 수급일수를 적용해요.</span></span>' +
             '</label>' +
-            '<div class="info-box">' +
-              '<strong>2026년 1월 1일 이후 이직자 기준</strong>' +
-              '<ul>' +
-                '<li>1일 구직급여 = 1일 평균임금의 60% (상한 68,100원 · 하한 66,048원, 8시간 기준)</li>' +
-                '<li>하한액 = 2026년 최저임금 10,320원 × 80% × 8시간. 1일 소정근로시간이 8시간 미만이면 하한액도 시간에 비례해 낮아져요.</li>' +
-                '<li>소정급여일수: 1년 미만 120일 / 1~3년 150·180일 / 3~5년 180·210일 / 5~10년 210·240일 / 10년 이상 240·270일 (뒤 숫자는 50세 이상·장애인)</li>' +
-              '</ul>' +
-            '</div>' +
+            '<div class="info-box" id="wu-unemp-info"></div>' +
           '</div>' +
           '<div class="result-card">' +
             '<div class="result-main">' +
@@ -238,9 +273,20 @@
       var $u = function (id) { return unempRoot.querySelector('#' + id); };
       var uSalary = $u('wu-salary'), uYears = $u('wu-years'), uAge = $u('wu-age'), uDisabled = $u('wu-disabled');
       var uDaily = $u('wu-daily'), uDailySub = $u('wu-daily-sub'), uStats = $u('wu-unemp-stats'), uWarn = $u('wu-unemp-warn');
+      var uYearHint = $u('wu-year-hint'), uInfo = $u('wu-unemp-info');
+      var unempYear = '2027';
       var lastUnemp = null;
 
+      function applyUnempYear() {
+        uInfo.innerHTML = UNEMP_INFO[unempYear];
+        uYearHint.textContent = UNEMP_HINTS[unempYear];
+        root.querySelectorAll('#wu-year [data-year]').forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-year') === unempYear);
+        });
+      }
+
       function calcUnemp() {
+        var J = JOB_SEEK[unempYear];
         var salary = Math.max(0, api.numVal(uSalary));
         var years = Math.max(0, api.numVal(uYears));
         var age = Math.max(0, Math.round(api.numVal(uAge)));
@@ -258,10 +304,13 @@
 
         var baseDaily = salary / 30;          /* 1일 평균임금 (근사) */
         var raw = baseDaily * 0.6;            /* 구직급여 기준 60% */
-        var capped = 'none';
-        if (raw > JOB_SEEK_CAP) capped = 'cap';
-        else if (raw < JOB_SEEK_FLOOR) capped = 'floor';
-        var daily = Math.min(JOB_SEEK_CAP, Math.max(JOB_SEEK_FLOOR, raw));
+        /* 상한을 먼저 적용한 뒤, 그 금액이 하한보다 낮으면 하한(최저구직급여일액)을 지급 (고용보험법 제46조 제2항) */
+        var cappedRaw = Math.min(J.cap, raw);
+        var daily = Math.max(J.floor, cappedRaw);
+        var capped = 'within';
+        if (raw < J.floor) capped = 'floor';
+        else if (J.floor > J.cap) capped = 'floor_over_cap';
+        else if (raw > J.cap) capped = 'cap';
         var days = benefitDays(years, is50);
         var total = daily * days;
         var monthly = daily * 30;
@@ -270,7 +319,11 @@
         uDaily.className = 'result-value pos';
         uDailySub.textContent = '총 예상 수급액 ' + f.won(total) + ' · 소정급여일수 ' + days + '일';
 
-        var capText = capped === 'cap' ? '상한액 68,100원 적용' : capped === 'floor' ? '하한액 66,048원 적용' : '상·하한 안에서 적용';
+        var capText;
+        if (capped === 'cap') capText = '상한액 ' + f.won(J.cap) + ' 적용';
+        else if (capped === 'floor') capText = '하한액 ' + f.won(J.floor) + ' 적용';
+        else if (capped === 'floor_over_cap') capText = '하한액 ' + f.won(J.floor) + ' 적용 (현행 상한 ' + f.won(J.cap) + '보다 높아 하한 우선)';
+        else capText = '상·하한 안에서 적용';
 
         uStats.innerHTML = statRows([
           ['월 평균급여 (세전)', f.won(salary)],
@@ -284,11 +337,12 @@
         ]);
 
         var warn = '';
-        if (capped === 'cap') warn = '평균임금의 60%가 1일 상한액(68,100원)을 넘어 상한액이 적용됐어요.';
-        else if (capped === 'floor') warn = '평균임금의 60%가 1일 하한액(66,048원)보다 낮아 하한액이 적용됐어요.';
+        if (capped === 'cap') warn = '평균임금의 60%가 1일 상한액(' + f.won(J.cap) + ')을 넘어 상한액이 적용됐어요.';
+        else if (capped === 'floor') warn = '평균임금의 60%가 1일 하한액(' + f.won(J.floor) + ')보다 낮아 하한액이 적용됐어요.';
+        else if (capped === 'floor_over_cap') warn = '2027년 하한액(' + f.won(J.floor) + ')이 현행 상한액(' + f.won(J.cap) + ')보다 380원 높아, 8시간 기준은 하한액이 우선 적용돼요. 상한 연동 시행령 개정안(약 70,568원)이 공포되면 달라질 수 있어요.';
         uWarn.innerHTML = warn ? '<div class="warn-box">' + warn + '</div>' : '';
 
-        lastUnemp = { salary: salary, years: years, age: age, is50: is50, baseDaily: baseDaily, raw: raw, daily: daily, days: days, total: total, capped: capped };
+        lastUnemp = { year: unempYear, salary: salary, years: years, age: age, is50: is50, baseDaily: baseDaily, raw: raw, daily: daily, days: days, total: total, capped: capped, cap: J.cap, floor: J.floor };
       }
 
       [uSalary, uYears, uAge].forEach(function (el) {
@@ -296,14 +350,21 @@
         el.addEventListener('change', calcUnemp);
       });
       uDisabled.addEventListener('change', calcUnemp);
+      root.querySelectorAll('#wu-year [data-year]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          unempYear = b.getAttribute('data-year');
+          applyUnempYear();
+          calcUnemp();
+        });
+      });
       api.bindCopy($u('wu-unemp-copy'), function () {
         if (!lastUnemp) return '';
         return '【실업급여(구직급여) 계산】\n' +
           '월 평균급여: ' + f.won(lastUnemp.salary) + ' / 가입기간 ' + numText(lastUnemp.years, 1) + '년 / 만 ' + lastUnemp.age + '세\n' +
-          '1일 구직급여액: ' + f.won(lastUnemp.daily) + '\n' +
+          '1일 구직급여액: ' + f.won(lastUnemp.daily) + ' (상한 ' + f.won(lastUnemp.cap) + ' · 하한 ' + f.won(lastUnemp.floor) + ')\n' +
           '소정급여일수: ' + lastUnemp.days + '일\n' +
           '총 예상 수급액: ' + f.won(lastUnemp.total) + '\n' +
-          '(2026.1.1 이후 이직자 기준 · 출처: 동구 실무·생활 계산기)';
+          '(' + (lastUnemp.year === '2027' ? '2027.1.1 이후' : '2026년') + ' 이직자 기준 · 출처: 동구 실무·생활 계산기)';
       });
 
       /* ───────── 탭 전환 ───────── */
@@ -320,6 +381,7 @@
         });
       });
 
+      applyUnempYear();
       calcWeekly();
       calcUnemp();
     }

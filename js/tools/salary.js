@@ -1,17 +1,33 @@
-/* 연봉 실수령액 계산기 (2026년 요율 기준 모의 계산) */
+/* 연봉 실수령액 계산기 (2027년 요율 기준 기본 · 2026년 선택 가능 · 모의 계산) */
 (function () {
   'use strict';
   var T = window.DongguTools;
   var f = T.fmt;
 
-  /* 2026년 근로자 부담 요율 */
-  var RATE = {
-    pension: 0.0475,       // 국민연금 근로자 4.75% (전체 9.5%)
-    health: 0.03595,       // 건강보험 근로자 3.595% (전체 7.19%)
-    ltcareOfHealth: 0.1314,// 장기요양 = 건강보험료 × 13.14% (요율 0.9448% ÷ 7.19%)
-    employ: 0.009          // 고용보험(실업급여) 근로자 0.9%
+  /* 연도별 근로자 부담 요율 */
+  var RATES = {
+    '2027': {
+      pension: 0.05,         // 국민연금 근로자 5.0% (전체 10.0%, 2026년 4.75% → 2027년 5.0%)
+      health: 0.03595,       // 건강보험 근로자 3.595% (전체 7.19%, 동결)
+      ltcareOfHealth: 0.1390,// 장기요양 = 건강보험료 × 13.90% (요율 0.9994% ÷ 7.19%, 2026년 13.14%)
+      employ: 0.009,         // 고용보험(실업급여) 근로자 0.9% (1.0% 인상안은 공포 전)
+      pensionLabel: '5.0%',
+      healthLabel: '3.595%',
+      ltcareLabel: '13.90%',
+      employLabel: '0.9%'
+    },
+    '2026': {
+      pension: 0.0475,       // 국민연금 근로자 4.75% (전체 9.5%)
+      health: 0.03595,       // 건강보험 근로자 3.595% (전체 7.19%)
+      ltcareOfHealth: 0.1314,// 장기요양 = 건강보험료 × 13.14% (요율 0.9448% ÷ 7.19%)
+      employ: 0.009,         // 고용보험(실업급여) 근로자 0.9%
+      pensionLabel: '4.75%',
+      healthLabel: '3.595%',
+      ltcareLabel: '13.14%',
+      employLabel: '0.9%'
+    }
   };
-  var PENSION_MIN = 410000;   // 2026.7~2027.6 기준소득월액 하한
+  var PENSION_MIN = 410000;   // 2026.7~2027.6 기준소득월액 하한 (2027.7부터는 2027.3 고시 예정)
   var PENSION_MAX = 6590000;  // 2026.7~2027.6 기준소득월액 상한
 
   var BRACKETS = [
@@ -24,6 +40,24 @@
     { upTo: 1000000000, rate: 0.42, cut: 35940000 },
     { upTo: Infinity, rate: 0.45, cut: 65940000 }
   ];
+
+  var INFO_HTML = {
+    '2027':
+      '<strong>2027년 근로자 부담 요율을 썼어요</strong>' +
+      '<ul>' +
+        '<li>국민연금 5.0% (2026년 4.75% → 2027년 5.0%, 전체 10%) · 건강보험 3.595%(동결) · 장기요양(건강보험료의 13.90%, 2026년 13.14%) · 고용보험 0.9%</li>' +
+        '<li>국민연금 기준소득월액 상한 659만 원 / 하한 41만 원 (2026.7~2027.6 적용 · 2027.7부터는 2027년 3월 고시 예정)</li>' +
+        '<li>고용보험(실업급여)은 2027년 1.0% 인상안이 입법예고됐지만 아직 공포 전이라 현행 0.9%로 계산해요.</li>' +
+        '<li>산재보험은 전액 회사 부담이라 빠져 있어요.</li>' +
+      '</ul>',
+    '2026':
+      '<strong>2026년 근로자 부담 요율을 썼어요</strong>' +
+      '<ul>' +
+        '<li>국민연금 4.75% · 건강보험 3.595% · 장기요양(건강보험료의 13.14%) · 고용보험 0.9%</li>' +
+        '<li>국민연금 기준소득월액 상한 659만 원 / 하한 41만 원 (2026.7~2027.6)</li>' +
+        '<li>산재보험은 전액 회사 부담이라 빠져 있어요.</li>' +
+      '</ul>'
+  };
 
   function floorWon(n) { return Math.floor(n); }
   function floor10(n) { return Math.floor(n / 10) * 10; }
@@ -66,13 +100,21 @@
     icon: '🧾',
     name: '연봉 실수령액 계산기',
     tag: '직장·급여',
-    desc: '연봉과 부양가족 수를 넣으면 4대보험과 소득세를 빼고 매달 손에 쥐는 금액을 계산해요.',
-    keywords: '연봉 월급 실수령액 4대보험 소득세 공제 급여명세서',
+    desc: '연봉과 부양가족 수를 넣으면 4대보험과 소득세를 빼고 매달 손에 쥐는 금액을 2027년 요율로 계산해요.',
+    keywords: '연봉 월급 실수령액 4대보험 소득세 공제 급여명세서 2027 국민연금',
     render: function (root, api) {
       root.innerHTML =
         '<div class="tool-layout">' +
           '<div class="panel">' +
             '<h2>급여 조건 입력</h2>' +
+            '<div class="field">' +
+              '<label>기준 연도</label>' +
+              '<div class="segmented" id="sl-year" role="group" aria-label="기준 연도">' +
+                '<button type="button" class="seg-btn is-active" data-year="2027">2027년</button>' +
+                '<button type="button" class="seg-btn" data-year="2026">2026년</button>' +
+              '</div>' +
+              '<span class="hint" id="sl-year-hint"></span>' +
+            '</div>' +
             '<div class="field">' +
               '<label for="sl-annual">연봉 (세전, 1년)</label>' +
               '<input type="number" id="sl-annual" inputmode="numeric" min="0" step="1000000" value="48000000" />' +
@@ -94,14 +136,7 @@
               '<button type="button" class="preset-chip" data-nontax="200000">식대 20만원</button>' +
               '<button type="button" class="preset-chip" data-nontax="240000">식대+차량 24만원</button>' +
             '</div>' +
-            '<div class="info-box">' +
-              '<strong>2026년 근로자 부담 요율을 썼어요</strong>' +
-              '<ul>' +
-                '<li>국민연금 4.75% · 건강보험 3.595% · 장기요양(건강보험료의 13.14%) · 고용보험 0.9%</li>' +
-                '<li>국민연금 기준소득월액 상한 659만 원 / 하한 41만 원 (2026.7~2027.6)</li>' +
-                '<li>산재보험은 전액 회사 부담이라 빠져 있어요.</li>' +
-              '</ul>' +
-            '</div>' +
+            '<div class="info-box" id="sl-info"></div>' +
           '</div>' +
           '<div class="result-card">' +
             '<div class="result-main">' +
@@ -118,9 +153,24 @@
       var $ = function (id) { return root.querySelector('#' + id); };
       var annual = $('sl-annual'), nontax = $('sl-nontax'), dep = $('sl-dep');
       var net = $('sl-net'), netSub = $('sl-net-sub'), stats = $('sl-stats'), mHint = $('sl-monthly-hint');
+      var yearHint = $('sl-year-hint'), infoBox = $('sl-info');
+      var year = '2027';
       var last = null;
 
+      function applyYear() {
+        var r = RATES[year];
+        infoBox.innerHTML = INFO_HTML[year];
+        yearHint.textContent = year === '2027'
+          ? '2027년 1월부터 국민연금 5.0% · 장기요양 13.90%가 적용돼요. 2026년 귀속 정산·2026년 급여는 2026년을 고르세요.'
+          : '2026년 요율(국민연금 4.75% · 장기요양 13.14%)로 계산해요.';
+        root.querySelectorAll('#sl-year [data-year]').forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-year') === year);
+        });
+        void r;
+      }
+
       function calc() {
+        var r = RATES[year];
         var annualPay = Math.max(0, api.numVal(annual));
         var monthly = annualPay / 12;
         var nonTax = Math.min(monthly, Math.max(0, api.numVal(nontax)));
@@ -129,10 +179,10 @@
 
         var pensionBase = Math.floor(taxable / 1000) * 1000;
         pensionBase = Math.max(monthly > 0 ? PENSION_MIN : 0, Math.min(PENSION_MAX, pensionBase));
-        var pension = floor10(pensionBase * RATE.pension);
-        var health = floorWon(taxable * RATE.health);
-        var ltcare = floor10(health * RATE.ltcareOfHealth);
-        var employ = floor10(taxable * RATE.employ);
+        var pension = floor10(pensionBase * r.pension);
+        var health = floorWon(taxable * r.health);
+        var ltcare = floor10(health * r.ltcareOfHealth);
+        var employ = floor10(taxable * r.employ);
 
         var taxInfo = calcAnnualTax(taxable * 12, dependents, pension * 12);
         var incomeTax = floor10(taxInfo.decided / 12);
@@ -149,23 +199,23 @@
 
         var rows = [
           ['월 급여 (세전)', f.won(monthly)],
-          ['− 국민연금 (4.75%)', f.won(pension)],
-          ['− 건강보험 (3.595%)', f.won(health)],
+          ['− 국민연금 (' + r.pensionLabel + ')', f.won(pension)],
+          ['− 건강보험 (' + r.healthLabel + ')', f.won(health)],
           ['− 장기요양보험', f.won(ltcare)],
-          ['− 고용보험 (0.9%)', f.won(employ)],
+          ['− 고용보험 (' + r.employLabel + ')', f.won(employ)],
           ['− 소득세', f.won(incomeTax)],
           ['− 지방소득세 (소득세의 10%)', f.won(localTax)],
           ['= 월 실수령액', f.won(netPay)],
           ['4대보험 합계', f.won(pension + health + ltcare + employ)],
           ['연간 실수령액 (예상)', f.won(netAnnual)]
         ];
-        stats.innerHTML = rows.map(function (r) {
-          var cls = 'stat-row' + (r[0].indexOf('= ') === 0 ? ' total' : '');
-          return '<div class="' + cls + '"><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span></div>';
+        stats.innerHTML = rows.map(function (row) {
+          var cls = 'stat-row' + (row[0].indexOf('= ') === 0 ? ' total' : '');
+          return '<div class="' + cls + '"><span class="k">' + row[0] + '</span><span class="v">' + row[1] + '</span></div>';
         }).join('');
 
         last = {
-          monthly: monthly, taxable: taxable, pension: pension, health: health, ltcare: ltcare,
+          year: year, monthly: monthly, taxable: taxable, pension: pension, health: health, ltcare: ltcare,
           employ: employ, incomeTax: incomeTax, localTax: localTax, netPay: netPay, netAnnual: netAnnual,
           dependents: dependents
         };
@@ -174,6 +224,13 @@
       [annual, nontax, dep].forEach(function (el) {
         el.addEventListener('input', calc);
         el.addEventListener('change', calc);
+      });
+      root.querySelectorAll('#sl-year [data-year]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          year = b.getAttribute('data-year');
+          applyYear();
+          calc();
+        });
       });
       root.querySelectorAll('[data-nontax]').forEach(function (b) {
         b.addEventListener('click', function () {
@@ -191,9 +248,10 @@
           '소득세: ' + f.won(last.incomeTax) + ' / 지방소득세: ' + f.won(last.localTax) + '\n' +
           '월 실수령액: ' + f.won(last.netPay) + '\n' +
           '연간 실수령액: ' + f.won(last.netAnnual) + '\n' +
-          '(2026년 요율 기준 모의 계산 · 동구 실무·생활 계산기)';
+          '(' + last.year + '년 요율 기준 모의 계산 · 동구 실무·생활 계산기)';
       });
 
+      applyYear();
       calc();
     }
   });
