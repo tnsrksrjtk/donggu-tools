@@ -8,6 +8,8 @@
     coupang: { label: '쿠팡', fee: 10.8, ship: 3000, note: '카테고리 평균 수수료 약 4~11% 기준' },
     smart: { label: '스마트스토어', fee: 5.63, ship: 3000, note: '네이버쇼핑 연동 2% + 결제 수수료 기준' },
     marpple: { label: '마플샵', fee: 0, ship: 0, note: '제작 원가는 원가 칸 · 수수료율 0%' },
+    kmong: { label: '크몽', fee: 21.67, ship: 0, note: '70만원 이하 기준 21.67% · 초과 시 구간별' },
+    fiverr: { label: 'Fiverr', fee: 20, ship: 0, note: '완료 주문 금액의 20%' },
     etc: { label: '직접 입력', fee: 0, ship: 0, note: '수수료율·배송비 직접 입력' }
   };
 
@@ -17,7 +19,7 @@
     name: '판매자 마진·수수료 계산기',
     tag: '판매·부업',
     desc: '순이익·마진율·손익분기 수량 계산',
-    keywords: '쿠팡 스마트스토어 마플샵 수수료 마진 순이익 부업 판매',
+    keywords: '쿠팡 스마트스토어 마플샵 크몽 Fiverr 피버 수수료 마진 순이익 부업 판매',
     render: function (root, api) {
       root.innerHTML =
         '<div class="tool-layout">' +
@@ -29,6 +31,8 @@
                 '<option value="coupang">쿠팡 (판매자)</option>' +
                 '<option value="smart">스마트스토어</option>' +
                 '<option value="marpple">마플샵 (크리에이터)</option>' +
+                '<option value="kmong">크몽 (디지털 서비스)</option>' +
+                '<option value="fiverr">Fiverr (디지털 서비스)</option>' +
                 '<option value="etc">직접 입력</option>' +
               '</select>' +
               '<span class="hint" id="mg-note"></span>' +
@@ -61,7 +65,9 @@
             '</div>' +
             '<label class="check-line" for="mg-vat">' +
               '<input type="checkbox" id="mg-vat" checked />' +
-              '<span>판매가에 부가세(10%) 포함</span>' +
+              '<span>판매가에 부가세(10%) 포함' +
+                '<span class="sub">끄면 부가세 별도(공급가액) 기준으로 계산</span>' +
+              '</span>' +
             '</label>' +
             '<div class="btn-row">' +
               '<button type="button" class="btn btn-ghost" id="mg-reset">기본값으로</button>' +
