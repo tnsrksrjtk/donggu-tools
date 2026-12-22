@@ -477,6 +477,14 @@ img, canvas { max-width: 100%; }
   accent-color: var(--primary);
   flex: none;
 }
+.check-line .sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.4;
+}
 .check-row {
   display: flex;
   flex-wrap: wrap;
