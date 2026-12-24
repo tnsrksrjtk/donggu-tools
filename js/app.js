@@ -17,6 +17,31 @@
   var DEFAULT_TITLE = '동구 생활 계산기 — 1인 사업자·직장인 무료 계산기 11종 (2027년 기준)';
   var toastTimer = null;
 
+  /* ── 홈 도구 분류 (탭) ── */
+  var CATEGORIES = [
+    { id: 'all', label: '전체', icon: '' },
+    { id: 'business', label: '사업·판매', icon: '💼' },
+    { id: 'payroll', label: '급여·세금', icon: '💰' },
+    { id: 'finance', label: '금융·일정', icon: '🏦' },
+    { id: 'life', label: '생활·변환', icon: '🛠️' }
+  ];
+  var TOOL_CATS = {
+    'margin': 'business',
+    'vat': 'business',
+    'salary': 'payroll',
+    'severance': 'payroll',
+    'yearend-tax': 'payroll',
+    'weekly-unemployment': 'payroll',
+    'loan': 'finance',
+    'business-days': 'finance',
+    'percent': 'life',
+    'unit-convert': 'life',
+    'image-compress': 'life'
+  };
+  var TOOL_ORDER = ['margin', 'vat', 'salary', 'severance', 'yearend-tax', 'weekly-unemployment',
+    'loan', 'business-days', 'percent', 'unit-convert', 'image-compress'];
+  var activeCat = 'all';
+
   /* ── 포맷 도우미 ── */
   var fmt = {
     won: function (n) {
@@ -164,41 +189,125 @@
   }
 
   /* ── 홈 도구 카드 ── */
-  function buildGrid() {
-    var grid = document.getElementById('tool-grid');
-    if (!grid) return;
-    grid.innerHTML = '';
-    tools.forEach(function (t) {
-      var a = document.createElement('a');
-      a.className = 'tool-card';
-      a.href = '#/tool/' + t.id;
-      a.dataset.id = t.id;
-      a.dataset.search = [t.name, t.tag || '', t.desc || '', t.keywords || ''].join(' ').toLowerCase();
-      a.innerHTML =
-        '<div class="card-top">' +
-          '<span class="t-icon" aria-hidden="true">' + t.icon + '</span>' +
-          '<span class="tag">' + t.tag + '</span>' +
-        '</div>' +
-        '<h3>' + t.name + '</h3>' +
-        '<p>' + t.desc + '</p>';
-      grid.appendChild(a);
+  function catOf(tool) {
+    return TOOL_CATS[tool.id] || 'life';
+  }
+
+  function makeCard(t) {
+    var a = document.createElement('a');
+    a.className = 'tool-card';
+    a.href = '#/tool/' + t.id;
+    a.dataset.id = t.id;
+    a.dataset.cat = catOf(t);
+    a.dataset.search = [t.name, t.tag || '', t.desc || '', t.keywords || ''].join(' ').toLowerCase();
+    a.innerHTML =
+      '<div class="card-top">' +
+        '<span class="t-icon" aria-hidden="true">' + t.icon + '</span>' +
+        '<span class="tag">' + t.tag + '</span>' +
+      '</div>' +
+      '<h3>' + t.name + '</h3>' +
+      '<p>' + t.desc + '</p>';
+    return a;
+  }
+
+  /* ── 홈: 분류 탭 + 카테고리별 카드 그룹 ── */
+  function buildTabs() {
+    var bar = document.getElementById('cat-tabs');
+    if (!bar) return;
+    bar.innerHTML = '';
+    CATEGORIES.forEach(function (cat) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cat-tab';
+      btn.dataset.cat = cat.id;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', cat.id === activeCat ? 'true' : 'false');
+      if (cat.id === activeCat) btn.classList.add('is-active');
+      btn.innerHTML = (cat.icon ? '<span class="c-ico" aria-hidden="true">' + cat.icon + '</span>' : '') + cat.label;
+      btn.addEventListener('click', function () {
+        setActiveCat(cat.id);
+        gaEvent('select_category', { category_id: cat.id, category_name: cat.label });
+      });
+      bar.appendChild(btn);
     });
+  }
+
+  function buildGroups() {
+    var wrap = document.getElementById('tool-groups');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    CATEGORIES.forEach(function (cat) {
+      if (cat.id === 'all') return;
+      var list = tools.filter(function (t) { return catOf(t) === cat.id; }).sort(function (a, b) {
+        return TOOL_ORDER.indexOf(a.id) - TOOL_ORDER.indexOf(b.id);
+      });
+      if (!list.length) return;
+      var section = document.createElement('section');
+      section.className = 'tool-group';
+      section.dataset.cat = cat.id;
+      section.setAttribute('aria-label', cat.label);
+      var head = document.createElement('div');
+      head.className = 'group-head';
+      head.innerHTML = '<h3 class="group-title"><span class="g-ico" aria-hidden="true">' + cat.icon + '</span>' + cat.label + '</h3>';
+      var grid = document.createElement('div');
+      grid.className = 'tool-grid';
+      list.forEach(function (t) { grid.appendChild(makeCard(t)); });
+      section.appendChild(head);
+      section.appendChild(grid);
+      wrap.appendChild(section);
+    });
+  }
+
+  function syncTabs() {
+    document.querySelectorAll('#cat-tabs .cat-tab').forEach(function (btn) {
+      var on = btn.dataset.cat === activeCat;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+
+  function setActiveCat(id) {
+    activeCat = id;
+    var input = document.getElementById('tool-search');
+    if (input && input.value.trim()) input.value = '';
+    syncTabs();
+    applyFilter();
+  }
+
+  function currentQuery() {
+    var input = document.getElementById('tool-search');
+    return input ? input.value.trim().toLowerCase() : '';
+  }
+
+  function applyFilter() {
+    var q = currentQuery();
+    var shown = 0;
+    document.querySelectorAll('#tool-groups .tool-card').forEach(function (card) {
+      var match = (!q || (card.dataset.search || '').indexOf(q) !== -1) &&
+        (activeCat === 'all' || card.dataset.cat === activeCat);
+      card.hidden = !match;
+      if (match) shown++;
+    });
+    document.querySelectorAll('#tool-groups .tool-group').forEach(function (group) {
+      var any = false;
+      group.querySelectorAll('.tool-card').forEach(function (card) { if (!card.hidden) any = true; });
+      group.hidden = !any;
+      var head = group.querySelector('.group-head');
+      if (head) head.hidden = activeCat !== 'all';
+    });
+    var empty = document.getElementById('search-empty');
+    if (empty) empty.hidden = shown !== 0;
   }
 
   function bindSearch() {
     var input = document.getElementById('tool-search');
-    var empty = document.getElementById('search-empty');
     if (!input) return;
     input.addEventListener('input', function () {
-      var q = input.value.trim().toLowerCase();
-      var cards = document.querySelectorAll('#tool-grid .tool-card');
-      var shown = 0;
-      cards.forEach(function (card) {
-        var match = !q || (card.dataset.search || '').indexOf(q) !== -1;
-        card.hidden = !match;
-        if (match) shown++;
-      });
-      if (empty) empty.hidden = shown !== 0;
+      if (input.value.trim() && activeCat !== 'all') {
+        activeCat = 'all';
+        syncTabs();
+      }
+      applyFilter();
     });
   }
 
@@ -263,7 +372,8 @@
   }
 
   function init() {
-    buildGrid();
+    buildTabs();
+    buildGroups();
     bindSearch();
     document.querySelectorAll('[data-scroll="tools"]').forEach(function (a) {
       a.addEventListener('click', function () {
