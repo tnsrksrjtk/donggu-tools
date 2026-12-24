@@ -51,7 +51,8 @@ web-tools/
 - 결과 복사 버튼 (Clipboard API + 폴백)
 - 최근 사용한 도구 6개를 `localStorage`에 저장해 홈 상단에 표시
 - 도구 검색, 모바일·PC 반응형(390px 가로 넘침 0), 상·하단 광고 슬롯
-- CSS·JS 로드에 캐시 방지 버전 쿼리(`?v=20261222a`)
+- 홈 도구 분류 탭(전체 · 💼 사업·판매 · 💰 급여·세금 · 🏦 금융·일정 · 🛠️ 생활·변환)과 카테고리별 카드 그룹
+- CSS·JS 로드에 캐시 방지 버전 쿼리(`?v=20261224a`)
 - 푸터에 드림보트 소개 글 링크(`https://dreamboat.kr/discover/donggu-tools-work-life-calculators`) 추가
 
 ## 반영한 기준값 (2027년)
