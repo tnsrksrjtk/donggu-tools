@@ -14,7 +14,7 @@
   var tools = [];
   var cleanups = [];
   var RECENT_KEY = 'donggu-tools-recent';
-  var DEFAULT_TITLE = '동구 생활 계산기 — 1인 사업자·직장인 무료 계산기 11종 (2027년 기준)';
+  var DEFAULT_TITLE = '동구 생활 계산기 — 무료 11종 (2027년 기준)';
   var toastTimer = null;
 
   /* ── 홈 도구 분류 (탭) ── */
